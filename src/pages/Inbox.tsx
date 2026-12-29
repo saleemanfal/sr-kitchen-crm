@@ -3,6 +3,7 @@ import { ArrowLeft, FileText, Phone, Search, Send, ClipboardCheck, Megaphone } f
 import { useStore } from '../store'
 import { Avatar, StatusPill, SourceIcon } from '../components/ui'
 import { useLeadActions } from '../components/LeadBits'
+import { WaMedia } from '../components/media'
 import QuoteView from '../components/QuoteView'
 import { go } from '../router'
 import { ago, fmtPhone, fmtTime, fmtWhen, isOverdue, isOpen, telLink, waiting, type Quote, isBoss } from '../lib'
@@ -83,7 +84,7 @@ export default function Inbox({ id }: { id?: string }) {
               return (
                 <div key={m.id} className={`flex ${m.from === 'us' ? 'justify-end' : 'justify-start'}`}>
                   <div className={`max-w-[80%] rounded-lg px-3 py-1.5 text-sm shadow-sm ${m.from === 'us' ? 'bg-[#d9fdd3] text-[#111b21]' : 'bg-white text-[#111b21]'}`}>
-                    {qq ? <button onClick={() => setView(qq)} className="flex items-center gap-2 font-semibold"><FileText size={16} className="text-bad" />{m.text}</button> : m.text}
+                    {m.media ? <><WaMedia id={m.media} mime={m.mime} label={m.text} />{!/^(📷 Photo|🎤 Voice message|🎬 Video|Sticker)$/.test(m.text) && !m.text.startsWith('📄') ? <div className="mt-1">{m.text}</div> : null}</> : qq ? <button onClick={() => setView(qq)} className="flex items-center gap-2 font-semibold"><FileText size={16} className="text-bad" />{m.text}</button> : m.text}
                     <div className="mt-0.5 text-right text-[10px] text-[#667781]">{m.from === 'us' && m.by ? name(m.by) + ' · ' : ''}{fmtWhen(m.at)}{m.from === 'us' && m.status ? <span className={m.status === 'read' ? 'text-[#53bdeb]' : ''}> {m.status === 'failed' ? '⚠ not delivered' : m.status === 'sent' ? '✓' : '✓✓'}</span> : null}</div>
                   </div>
                 </div>

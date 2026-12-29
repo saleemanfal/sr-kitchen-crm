@@ -105,3 +105,31 @@ export function SignaturePad({ onChange }: { onChange: (b: Blob | null) => void 
     </div>
   )
 }
+
+const mediaCache = new Map<string, string>()
+/** A photo, voice note, video or file the customer sent on WhatsApp. */
+export function WaMedia({ id, mime, label }: { id: string; mime?: string; label: string }) {
+  const [url, setUrl] = useState(mediaCache.get(id) || '')
+  const [err, setErr] = useState('')
+  const [big, setBig] = useState(false)
+  useEffect(() => {
+    if (url) return
+    let on = true
+    import('../supabase').then(({ sb }) => sb.functions.invoke('wa-media', { body: { id, mime } })).then(async ({ data, error }) => {
+      if (!on) return
+      if (error) { let m = 'Could not load'; try { const j = await (error as { context?: Response }).context?.json(); if (j?.error) m = j.error } catch { /* ignore */ } setErr(m); return }
+      const u = (data as { url?: string })?.url || ''; mediaCache.set(id, u); setUrl(u)
+    })
+    return () => { on = false }
+  }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
+  const kind = (mime || '').split('/')[0]
+  if (err) return <div className="text-xs text-[#667781]">{label} · {err}</div>
+  if (!url) return <div className="h-32 w-48 animate-pulse rounded-md bg-black/5" aria-label="Loading file" />
+  if (kind === 'image') return (<>
+    <button onClick={() => setBig(true)} className="block"><img src={url} alt={label} className="max-h-64 max-w-full rounded-md" /></button>
+    {big && <div className="fixed inset-0 z-50 grid place-items-center bg-black/85 p-4" onClick={() => setBig(false)}><img src={url} alt={label} className="max-h-full max-w-full" /><button className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-white/90" aria-label="Close"><X size={18} /></button></div>}
+  </>)
+  if (kind === 'audio') return <audio controls src={url} className="max-w-[260px]" />
+  if (kind === 'video') return <video controls src={url} className="max-h-64 max-w-full rounded-md" />
+  return <a href={url} target="_blank" rel="noreferrer" className="font-semibold text-brand underline">{label} – open</a>
+}

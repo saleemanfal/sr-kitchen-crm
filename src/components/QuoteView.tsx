@@ -19,8 +19,9 @@ export function QuoteDoc({ q }: { q: Quote }) {
   return (
     <div className="quote-doc bg-white p-3 text-[11.5px] leading-snug text-black sm:p-5">
       <div className="border border-[#9aa3b2]">
-        <div className="border-b border-[#9aa3b2] px-3 py-2 text-center">
-          <div className="text-[17px] font-extrabold tracking-wide">{settings.shop.toUpperCase()}</div>
+        <div className="relative border-b border-[#9aa3b2] px-3 py-2 text-center">
+          <img src="./logo.jpg" alt="" className="absolute left-2 top-2 h-16 w-16 object-contain sm:h-20 sm:w-20" />
+          <div className="px-16 text-[17px] font-extrabold tracking-wide sm:px-20">{settings.shop.toUpperCase()}</div>
           <div className="font-bold">GSTIN : {settings.gstin}</div>
           <div>{settings.address.toUpperCase()}</div>
           <div>PH: +91{settings.phone}</div>
@@ -71,7 +72,7 @@ export function QuoteDoc({ q }: { q: Quote }) {
 
 export function printQuote(q: Quote) {
   const el = document.getElementById('qdoc-' + q.id); if (!el) return
-  const css = [...document.querySelectorAll('style, link[rel=stylesheet]')].map((n) => n.outerHTML).join('')
+  const css = `<base href="${location.href.split('#')[0].replace(/[^/]*$/, '')}">` + [...document.querySelectorAll('style, link[rel=stylesheet]')].map((n) => n.outerHTML).join('')
   const w = window.open('', '_blank'); if (!w) return toast('Allow pop-ups to print')
   w.document.write(`<html><head><title>Quotation ${q.no} - ${q.to}</title>${css}<style>@page{size:A4;margin:8mm}body{background:#fff}</style></head><body>${el.innerHTML}<script>setTimeout(()=>window.print(),400)</script></body></html>`)
   w.document.close()

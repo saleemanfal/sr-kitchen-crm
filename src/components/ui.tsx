@@ -59,13 +59,7 @@ export function Avatar({ name, size = 32, tone = 'brand' }: { name: string; size
 }
 
 export function Logo({ size = 40 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden>
-      <rect width="40" height="40" rx="10" fill="rgb(var(--brand))" />
-      <text x="20" y="26.5" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="800" fontSize="17" fill="#fff" letterSpacing="-0.5">SR</text>
-      <path d="M9 31h22" stroke="rgb(var(--accent))" strokeWidth="2.4" strokeLinecap="round" />
-    </svg>
-  )
+  return <img src="./logo-mark.png" width={size} height={size} alt="" aria-hidden className="shrink-0 rounded-lg bg-white object-contain" style={{ width: size, height: size }} />
 }
 
 export function Field({ label, children, className = '', hint }: { label: string; children: ReactNode; className?: string; hint?: string }) {

@@ -83,7 +83,7 @@ function Detail({ s, month, onClose }: { s: Staff; month: string; onClose: () =>
           <div className="text-xs text-muted">Days: {r.days.filter((d) => d.status !== 'off' && d.status !== 'future' && d.status !== 'before').map((d) => <span key={d.date} className="mr-1 inline-block">{+d.date.slice(8)}:{d.status === 'missing' ? 'A' : d.status === 'holiday' ? 'H' : ATT_LABEL[d.status as keyof typeof ATT_LABEL]?.[0] || ''}</span>)}</div>
         </div>
         <div id="slip" className="rounded-xl border border-line bg-white p-4 text-[13px] text-[#1b2230]">
-          <div className="border-b border-[#d7dce5] pb-2 text-center"><div className="font-bold">{settings.shop}</div><div className="text-xs text-[#6b7280]">{settings.address}</div><div className="mt-1 font-bold">Salary slip – {mLabel}</div></div>
+          <div className="border-b border-[#d7dce5] pb-2 text-center"><img src="./logo-mark.png" alt="" className="mx-auto mb-1 h-12 w-12" style={{ height: 48, width: 48 }} /><div className="font-bold">{settings.shop}</div><div className="text-xs text-[#6b7280]">{settings.address}</div><div className="mt-1 font-bold">Salary slip – {mLabel}</div></div>
           <div className="mt-2 flex justify-between"><span><b>{s.name}</b> · {ROLE_LABEL[s.role]}</span><span>{r.present + r.half * 0.5}/{r.workingDays} days</span></div>
           <dl className="mt-3 grid grid-cols-[1fr_auto] gap-y-1">
             <dt>Monthly salary</dt><dd className="text-right">{money(base)}</dd>
@@ -115,7 +115,7 @@ function Detail({ s, month, onClose }: { s: Staff; month: string; onClose: () =>
 function printSlip() {
   const el = document.getElementById('slip'); if (!el) return
   const w = window.open('', '_blank'); if (!w) return
-  w.document.write(`<html><head><title>Salary slip</title><style>body{font-family:Arial,sans-serif;padding:24px;max-width:520px;margin:auto}dl{display:grid;grid-template-columns:1fr auto;row-gap:4px}dd{margin:0;text-align:right}.text-center{text-align:center}.font-bold,b{font-weight:700}.border-t{border-top:1px solid #ccc;padding-top:6px}.flex{display:flex;justify-content:space-between}</style></head><body>${el.innerHTML}<script>window.print()</script></body></html>`)
+  w.document.write(`<html><head><base href="${location.href.split('#')[0].replace(/[^/]*$/, '')}"><title>Salary slip</title><style>body{font-family:Arial,sans-serif;padding:24px;max-width:520px;margin:auto}dl{display:grid;grid-template-columns:1fr auto;row-gap:4px}dd{margin:0;text-align:right}.text-center{text-align:center}.font-bold,b{font-weight:700}.border-t{border-top:1px solid #ccc;padding-top:6px}.flex{display:flex;justify-content:space-between}</style></head><body>${el.innerHTML}<script>window.print()</script></body></html>`)
   w.document.close()
 }
 

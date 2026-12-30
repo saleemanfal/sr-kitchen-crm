@@ -18,6 +18,8 @@ import Jobs from './pages/Jobs'
 import JobPage from './pages/JobPage'
 import Machines from './pages/Machines'
 import Salary from './pages/Salary'
+import Notify from './pages/Notify'
+import { myPrefs, pushSupported } from './push'
 import { ROLE_LABEL, ago, fmtWhen, isBoss, isOverdue, waiting, type Role } from './lib'
 
 const ALL: Role[] = ['owner', 'manager', 'sales', 'office', 'technician']
@@ -32,6 +34,7 @@ const NAV: { r: string; text: string; icon: typeof Bell; roles: Role[] }[] = [
   { r: 'machines', text: 'Warranty & AMC', icon: ShieldCheck, roles: ['owner', 'manager', 'sales', 'office'] },
   { r: 'attendance', text: 'Attendance', icon: CalendarClock, roles: ALL },
   { r: 'salary', text: 'Salary', icon: Wallet, roles: ['owner'] },
+  { r: 'notify', text: 'Notifications', icon: Bell, roles: ALL },
   { r: 'settings', text: 'Settings', icon: Cog, roles: ['owner', 'manager'] },
 ]
 const EXTRA: Record<string, Role[]> = { lead: ['owner', 'manager', 'sales', 'office'], quote: ['owner', 'manager', 'sales', 'office'], job: ALL }
@@ -42,6 +45,8 @@ export default function App() {
   const [open, setOpen] = useState(false)
   const [bell, setBell] = useState(false)
   useEffect(() => { if (incoming) { const t = setTimeout(clearIncoming, 9000); return () => clearTimeout(t) } }, [incoming, clearIncoming])
+  const [pushOff, setPushOff] = useState(false)
+  useEffect(() => { if (loggedIn && pushSupported()) myPrefs().then((p) => setPushOff(!p)).catch(() => {}) }, [loggedIn, route])
   if (!ready || loading) return <div className="grid h-full place-items-center text-sm text-muted"><div className="flex flex-col items-center gap-3"><Logo size={48} />Loading…</div></div>
   if (!loggedIn) return <Login />
 
@@ -61,7 +66,7 @@ export default function App() {
   else if (r.startsWith('inbox')) page = <Inbox id={r.slice(6) || undefined} />
   else if (r.startsWith('quote-')) page = <QuoteEdit key={r} param={r.slice(6)} />
   else if (r.startsWith('job-')) page = <JobPage key={r} param={r.slice(4)} />
-  else page = ({ home: <Dashboard />, today: <Today />, leads: <Leads />, quotes: <Quotes />, customers: <Customers />, attendance: <Attendance />, settings: <SettingsPage />, jobs: <Jobs />, machines: <Machines />, salary: <Salary /> } as Record<string, ReactElement>)[r] || <Today />
+  else page = ({ home: <Dashboard />, today: <Today />, leads: <Leads />, quotes: <Quotes />, customers: <Customers />, attendance: <Attendance />, settings: <SettingsPage />, jobs: <Jobs />, machines: <Machines />, salary: <Salary />, notify: <Notify /> } as Record<string, ReactElement>)[r] || <Today />
   const active = (n: string) => base === n || (n === 'leads' && base === 'lead') || (n === 'quotes' && base === 'quote') || (n === 'jobs' && base === 'job')
   const signOut = () => { doSignOut() }
   const showIncoming = incoming && (boss || incoming.assignedTo === me.id)
@@ -119,7 +124,7 @@ export default function App() {
           </div>
           <button onClick={signOut} className="flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line px-2.5 text-xs font-bold lg:hidden" aria-label="Sign out"><LogOut size={15} /> Sign out</button>
         </header>
-        <main id="main" className="flex-1 overflow-y-auto p-3 sm:p-6">{page}</main>
+        <main id="main" className="flex-1 overflow-y-auto p-3 sm:p-6">{pushOff && base !== 'notify' && <button onClick={() => go('notify')} className="mb-3 flex w-full items-center gap-2 rounded-xl bg-accent/12 px-3 py-2.5 text-left text-sm font-semibold text-accent"><Bell size={16} /> Turn on phone notifications so you never miss a message or job <span className="ml-auto underline">Turn on</span></button>}{page}</main>
       </div>
       {showIncoming && (
         <div role="status" className="fixed right-3 top-16 z-50 w-[min(360px,calc(100vw-24px))] rounded-xl border border-wa bg-card p-4 shadow-2xl">

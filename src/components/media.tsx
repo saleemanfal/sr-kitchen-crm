@@ -115,11 +115,7 @@ export function WaMedia({ id, mime, label }: { id: string; mime?: string; label:
   useEffect(() => {
     if (url) return
     let on = true
-    import('../supabase').then(({ sb }) => sb.functions.invoke('wa-media', { body: { id, mime } })).then(async ({ data, error }) => {
-      if (!on) return
-      if (error) { let m = 'Could not load'; try { const j = await (error as { context?: Response }).context?.json(); if (j?.error) m = j.error } catch { /* ignore */ } setErr(m); return }
-      const u = (data as { url?: string })?.url || ''; mediaCache.set(id, u); setUrl(u)
-    })
+    import('../push').then(({ waFile }) => waFile(id)).then((u) => { if (!on) return; mediaCache.set(id, u); setUrl(u) }).catch((e) => on && setErr((e as Error).message))
     return () => { on = false }
   }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
   const kind = (mime || '').split('/')[0]

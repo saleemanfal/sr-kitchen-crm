@@ -49,7 +49,7 @@ export default function Machines() {
           return (
             <div key={a.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <ShieldCheck size={20} className="text-brand" />
-              <button className="min-w-0 flex-1 text-left" onClick={() => setEdit(a)}>
+              <button className="min-w-[210px] flex-1 text-left" onClick={() => setEdit(a)}>
                 <div className="font-bold">{a.machine}{a.serial ? <span className="font-normal text-muted"> · S/N {a.serial}</span> : ''}</div>
                 <div className="text-sm">{a.name}{a.place ? ' · ' + a.place : ''} <span className="text-muted">· {fmtPhone(a.phone)}</span></div>
                 <div className="text-xs text-muted">Installed {fmtDateY(a.installedAt)}</div>

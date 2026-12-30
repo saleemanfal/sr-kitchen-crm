@@ -29,7 +29,7 @@ select.input { @apply appearance-none bg-no-repeat pr-9; background-image: url("
 .btn-light { @apply btn border border-line bg-card text-ink shadow-soft hover:border-[#d5dbe5] hover:bg-sunk; }
 .btn-wa { @apply btn bg-[#25D366] text-[#053d1c] shadow-soft hover:bg-[#21c25d]; }
 .btn-call { @apply btn bg-brand text-white shadow-soft hover:bg-[#1b3a66]; }
-.chip { @apply inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-line bg-card px-3.5 text-sm font-medium text-muted transition hover:border-[#d5dbe5] hover:text-ink; }
+.chip { @apply inline-flex shrink-0 whitespace-nowrap min-h-[36px] items-center gap-1.5 rounded-full border border-line bg-card px-3.5 text-sm font-medium text-muted transition hover:border-[#d5dbe5] hover:text-ink; }
 .chip-on { @apply border-brand bg-brand text-white hover:text-white; }
 .card { @apply rounded-2xl border border-line bg-card shadow-soft; }
 .th { @apply px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-muted; }

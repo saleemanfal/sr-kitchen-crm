@@ -1,5 +1,6 @@
 import { Camera, FileSpreadsheet, Footprints, Globe, MessageCircle, UserPlus, Users, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { SOURCE_LABEL, STATUS_LABEL, STATUS_TONE, type Source, type Status } from '../lib'
 
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
@@ -8,7 +9,7 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
   }, [onClose])
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex animate-fade items-end justify-center overflow-y-auto bg-navy/50 backdrop-blur-[2px] sm:items-start sm:p-8" onMouseDown={onClose}>
       <div role="dialog" aria-label={title} className={`w-full animate-sheet rounded-t-3xl border border-line bg-card shadow-pop sm:animate-pop sm:rounded-2xl ${wide ? 'sm:max-w-3xl' : 'sm:max-w-lg'}`} onMouseDown={(e) => e.stopPropagation()}>
         <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-line sm:hidden" />
@@ -18,7 +19,8 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
         </div>
         <div className="max-h-[80vh] overflow-y-auto p-5 sm:max-h-none">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

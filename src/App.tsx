@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactElement } from 'react'
-import { Bell, BellRing, CalendarCheck, CalendarClock, ChevronDown, ChevronsLeft, ChevronsRight, FileText, LayoutDashboard, LogOut, Menu, MessageCircle, MoreHorizontal, Settings as Cog, Store, Users, X, Wrench, ShieldCheck, Wallet, WifiOff } from 'lucide-react'
+import { Bell, BellRing, CalendarCheck, CalendarClock, ChevronDown, ChevronsLeft, ChevronsRight, FileText, LayoutDashboard, LogOut, Menu, MessageCircle, MoreHorizontal, Settings as Cog, Store, Users, X, Wrench, ShieldCheck, Wallet, WifiOff, HandCoins } from 'lucide-react'
 import { useStore } from './store'
 import { useRoute, go } from './router'
 import { Avatar, Logo, SourceIcon } from './components/ui'
@@ -19,25 +19,28 @@ import JobPage from './pages/JobPage'
 import Machines from './pages/Machines'
 import Salary from './pages/Salary'
 import Notify from './pages/Notify'
+import FlPay from './pages/FlPay'
 import { myPrefs, pushSupported } from './push'
 import { ROLE_LABEL, ago, fmtWhen, isBoss, isOverdue, waiting, type Role } from './lib'
 
 const ALL: Role[] = ['owner', 'manager', 'sales', 'office', 'technician']
+const EVERY: Role[] = [...ALL, 'freelancer']
 const NAV: { r: string; text: string; icon: typeof Bell; roles: Role[] }[] = [
   { r: 'home', text: 'Dashboard', icon: LayoutDashboard, roles: ['owner', 'manager'] },
   { r: 'today', text: 'Today', icon: CalendarCheck, roles: ['owner', 'manager', 'sales'] },
   { r: 'inbox', text: 'WhatsApp inbox', icon: MessageCircle, roles: ['owner', 'manager', 'sales'] },
   { r: 'leads', text: 'Leads', icon: Users, roles: ['owner', 'manager', 'sales', 'office'] },
   { r: 'quotes', text: 'Quotations & orders', icon: FileText, roles: ['owner', 'manager', 'sales', 'office'] },
-  { r: 'jobs', text: 'Delivery & service jobs', icon: Wrench, roles: ALL },
+  { r: 'jobs', text: 'Delivery & service jobs', icon: Wrench, roles: EVERY },
   { r: 'customers', text: 'Customers', icon: Store, roles: ['owner', 'manager', 'sales', 'office'] },
   { r: 'machines', text: 'Warranty & AMC', icon: ShieldCheck, roles: ['owner', 'manager', 'sales', 'office'] },
   { r: 'attendance', text: 'Attendance', icon: CalendarClock, roles: ALL },
   { r: 'salary', text: 'Salary', icon: Wallet, roles: ['owner'] },
-  { r: 'notify', text: 'Notifications', icon: BellRing, roles: ALL },
+  { r: 'flpay', text: 'Freelancer payments', icon: HandCoins, roles: ['owner'] },
+  { r: 'notify', text: 'Notifications', icon: BellRing, roles: EVERY },
   { r: 'settings', text: 'Settings', icon: Cog, roles: ['owner', 'manager'] },
 ]
-const EXTRA: Record<string, Role[]> = { lead: ['owner', 'manager', 'sales', 'office'], quote: ['owner', 'manager', 'sales', 'office'], job: ALL }
+const EXTRA: Record<string, Role[]> = { lead: ['owner', 'manager', 'sales', 'office'], quote: ['owner', 'manager', 'sales', 'office'], job: EVERY }
 
 export default function App() {
   const route = useRoute()
@@ -69,7 +72,7 @@ export default function App() {
   else if (r.startsWith('inbox')) page = <Inbox id={r.slice(6) || undefined} />
   else if (r.startsWith('quote-')) page = <QuoteEdit key={r} param={r.slice(6)} />
   else if (r.startsWith('job-')) page = <JobPage key={r} param={r.slice(4)} />
-  else page = ({ home: <Dashboard />, today: <Today />, leads: <Leads />, quotes: <Quotes />, customers: <Customers />, attendance: <Attendance />, settings: <SettingsPage />, jobs: <Jobs />, machines: <Machines />, salary: <Salary />, notify: <Notify /> } as Record<string, ReactElement>)[r] || <Today />
+  else page = ({ home: <Dashboard />, today: <Today />, leads: <Leads />, quotes: <Quotes />, customers: <Customers />, attendance: <Attendance />, settings: <SettingsPage />, jobs: <Jobs />, machines: <Machines />, salary: <Salary />, notify: <Notify />, flpay: <FlPay /> } as Record<string, ReactElement>)[r] || <Today />
   const active = (n: string) => base === n || (n === 'leads' && base === 'lead') || (n === 'quotes' && base === 'quote') || (n === 'jobs' && base === 'job')
   const signOut = () => { doSignOut() }
   const showIncoming = incoming && (boss || incoming.assignedTo === me.id)
@@ -77,7 +80,7 @@ export default function App() {
   const full = base === 'inbox'
   const chatOpen = r.startsWith('inbox-')
   const dateText = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-  const BOTTOM: Record<Role, string[]> = { owner: ['home', 'inbox', 'jobs', 'attendance'], manager: ['home', 'inbox', 'jobs', 'attendance'], sales: ['today', 'inbox', 'leads', 'quotes'], office: ['quotes', 'customers', 'jobs', 'attendance'], technician: ['jobs', 'attendance', 'notify'] }
+  const BOTTOM: Record<Role, string[]> = { owner: ['home', 'inbox', 'jobs', 'attendance'], manager: ['home', 'inbox', 'jobs', 'attendance'], sales: ['today', 'inbox', 'leads', 'quotes'], office: ['quotes', 'customers', 'jobs', 'attendance'], technician: ['jobs', 'attendance', 'notify'], freelancer: ['jobs', 'notify'] }
   const bottom = BOTTOM[role].map((k) => items.find((n) => n.r === k)!).filter(Boolean)
   const badgeOf = (k: string) => (k === 'inbox' ? wait.length : k === 'today' ? late.length + wait.length : 0)
 
@@ -162,7 +165,7 @@ export default function App() {
             </>)}
           </div>
         </header>
-        <main id="main" className={full ? `flex-1 overflow-hidden ${chatOpen ? '' : 'pb-[60px]'} lg:pb-0` : 'scroll-thin flex-1 overflow-y-auto overflow-x-hidden px-3 pb-24 pt-4 sm:px-6 sm:pt-6 lg:pb-8'}>
+        <main id="main" className={full ? `flex-1 overflow-hidden ${chatOpen ? '' : 'pb-[60px]'} lg:pb-0` : 'scroll-thin flex-1 overscroll-y-contain overflow-y-auto overflow-x-hidden px-3 pb-24 pt-4 sm:px-6 sm:pt-6 lg:pb-8'}>
           {pushOff && !full && base !== 'notify' && <button onClick={() => go('notify')} className="mb-4 flex w-full animate-rise items-center gap-2.5 rounded-2xl border border-brand/15 bg-brand/[.06] px-4 py-3 text-left text-sm font-medium text-brand"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-brand text-white"><BellRing size={16} /></span><span className="flex-1">Turn on phone notifications so you never miss a message or job</span><span className="font-semibold underline">Turn on</span></button>}
           {full ? page : <div key={base} className="animate-rise">{page}</div>}
         </main>

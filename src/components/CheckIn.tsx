@@ -14,6 +14,7 @@ export default function CheckIn({ compact }: { compact?: boolean }) {
   const [err, setErr] = useState('')
   const today = att.find((a) => a.staffId === me.id && a.date === dayKey(new Date()))
   const field = me.role === 'technician'
+  if (me.role === 'freelancer') return null
 
   const go = async () => {
     setErr('')

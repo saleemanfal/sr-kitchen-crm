@@ -67,10 +67,11 @@ function JobForm({ param, job, onDone }: { param: string; job?: Job; onDone: (id
         <Field label="Give this job to">
           <select className="input" value={j.assignedTo} onChange={(e) => set({ assignedTo: e.target.value })}>
             <option value="">Choose a person…</option>
-            <optgroup label={`Can do ${JOB_LABEL[j.type].toLowerCase()}`}>{able.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</optgroup>
+            <optgroup label={`Can do ${JOB_LABEL[j.type].toLowerCase()}`}>{able.map((s) => <option key={s.id} value={s.id}>{s.name}{s.role === 'freelancer' ? ' (freelancer)' : ''}</option>)}</optgroup>
             {others.length > 0 && <optgroup label="Others">{others.map((s) => <option key={s.id} value={s.id}>{s.name} – {ROLE_LABEL[s.role]}</option>)}</optgroup>}
           </select></Field>
         <Field label="When"><input type="datetime-local" className="input" value={toLocalInput(j.dueAt)} onChange={(e) => e.target.value && set({ dueAt: new Date(e.target.value).toISOString() })} /></Field>
+        {staff.find((x) => x.id === j.assignedTo)?.role === 'freelancer' && <Field label="Freelancer payment for this job (₹)" hint="The agreed amount. Shown to the freelancer and on the Freelancer payments page."><input type="number" className="input" value={j.pay?.amount || ''} onChange={(e) => set({ pay: { ...(j.pay || {}), amount: +e.target.value || 0 } })} /></Field>}
         {(j.type === 'service' || j.type === 'amc') && <Field label="Service charge to collect (₹, optional)"><input type="number" className="input" value={j.charge || ''} onChange={(e) => set({ charge: +e.target.value || undefined })} /></Field>}
       </section>
       <div className="mt-4 flex justify-end gap-2"><button className="btn-primary" disabled={!ok} onClick={save}><CheckCircle2 size={16} /> {job ? 'Save' : 'Give job'}</button></div>
@@ -130,6 +131,8 @@ function JobView({ j, onEdit }: { j: Job; onEdit: () => void }) {
           {j.problem && <div className="sm:col-span-2"><dt className="text-xs text-muted">{j.type === 'service' ? 'Problem' : 'Notes'}</dt><dd>{j.problem}</dd></div>}
           {(j.place || j.address) && <div><dt className="text-xs text-muted">Address</dt><dd>{[j.address, j.place].filter(Boolean).join(', ')}</dd></div>}
           {j.phone && <div><dt className="text-xs text-muted">Phone</dt><dd>{fmtPhone(j.phone)}</dd></div>}
+          {j.pay?.amount ? <div><dt className="text-xs text-muted">{me.role === 'freelancer' ? 'Your payment' : 'Freelancer payment'}</dt><dd className="font-semibold text-ok">{rupee(j.pay.amount)}{j.pay.paidAt ? ' · paid ' + fmtWhen(j.pay.paidAt) : ''}</dd></div> : null}
+          {j.fl && <div><dt className="text-xs text-muted">Freelancer answer</dt><dd className={j.fl === 'accepted' ? 'font-semibold text-ok' : 'font-semibold text-bad'}>{j.fl === 'accepted' ? 'Accepted' : 'Declined'}{j.flNote ? ' – “' + j.flNote + '”' : ''}</dd></div>}
           {j.charge ? <div><dt className="text-xs text-muted">Charge</dt><dd>{rupee(j.charge)}{j.collected != null ? ` · collected ${rupee(j.collected)}` : ''}</dd></div> : null}
         </dl>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -139,7 +142,16 @@ function JobView({ j, onEdit }: { j: Job; onEdit: () => void }) {
         </div>
       </div>
 
-      {canAct && j.status !== 'done' && j.status !== 'cancelled' && (() => {
+      {mine && me.role === 'freelancer' && j.status === 'assigned' && j.fl !== 'accepted' && (
+        <div className="card mt-4 p-4">
+          <p className="mb-3 text-sm">{j.fl === 'declined' ? <>You declined this job{j.flNote ? ': “' + j.flNote + '”' : ''}. You can still accept it.</> : 'Please accept or decline this job.'}</p>
+          <div className="grid grid-cols-2 gap-2">
+            {j.fl !== 'declined' && <button className="btn-light text-bad" onClick={() => { const r = prompt('Reason for declining (optional)') ?? ''; saveJob({ ...j, fl: 'declined', flNote: r.trim() || undefined, flAt: new Date().toISOString() }); toast('Job declined') }}>Decline</button>}
+            <button className={`btn bg-ok py-3 text-base text-white ${j.fl === 'declined' ? 'col-span-2' : ''}`} onClick={() => { const r = prompt('Note for the office (optional), eg: can come tomorrow 10 AM') ?? ''; saveJob({ ...j, fl: 'accepted', flNote: r.trim() || undefined, flAt: new Date().toISOString() }); toast('Job accepted') }}><CheckCircle2 size={18} /> Accept job</button>
+          </div>
+        </div>
+      )}
+      {canAct && j.status !== 'done' && j.status !== 'cancelled' && !(me.role === 'freelancer' && j.fl !== 'accepted') && (() => {
         const steps = [
           { k: 'onway', t: 'Start trip', icon: PlayCircle, at: j.startedAt, color: 'bg-sr', run: () => step('onway') },
           { k: 'working', t: 'Reached site', icon: Map, at: j.reachedAt, color: 'bg-brand', run: () => step('working') },

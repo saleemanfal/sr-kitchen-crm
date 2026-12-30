@@ -66,7 +66,7 @@ export default function Dashboard() {
   const pending = accepted.filter((q) => q.order).reduce((a, q) => a + Math.max(0, qTotals(q).total - (q.order?.paid || 0)), 0)
   const sales = staff.filter((s) => s.role === 'sales' && s.active)
   const today = dayKey(new Date())
-  const people = staff.filter((s) => !isBoss(s.role) && s.active)
+  const people = staff.filter((s) => !isBoss(s.role) && s.role !== 'freelancer' && s.active)
   const present = att.filter((a) => a.date === today && a.in && people.some((p) => p.id === a.staffId)).length
   const openJobs = jobs.filter((j) => ['assigned', 'onway', 'working'].includes(j.status)).sort((a, b) => a.dueAt.localeCompare(b.dueAt))
   const lateJobs = openJobs.filter((j) => new Date(j.dueAt).getTime() < Date.now() - 3600000)

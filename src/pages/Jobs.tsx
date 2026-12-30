@@ -4,7 +4,7 @@ import { useStore } from '../store'
 import { Avatar, Empty, Header, Stat } from '../components/ui'
 import CheckIn from '../components/CheckIn'
 import { go } from '../router'
-import { JOB_LABEL, JOB_STATUS, JOB_TONE, endOfDay, fmtWhen, isBoss, isToday, type Job, type JobType } from '../lib'
+import { JOB_LABEL, JOB_STATUS, JOB_TONE, endOfDay, fmtWhen, isBoss, isField, isToday, rupee, type Job, type JobType } from '../lib'
 
 export const JOB_ICON: Record<JobType, typeof Truck> = { delivery: Truck, installation: Hammer, service: Wrench, amc: ShieldCheck }
 const ACTIVE = ['assigned', 'onway', 'working']
@@ -23,6 +23,8 @@ export function JobCard({ j, showWho = true }: { j: Job; showWho?: boolean }) {
           {j.place && <span className="inline-flex items-center gap-1"><MapPin size={11} />{j.place}</span>}
           <span className={`inline-flex items-center gap-1 ${late ? 'font-bold text-bad' : ''}`}><Clock size={11} />{j.status === 'done' && j.doneAt ? 'Done ' + fmtWhen(j.doneAt) : fmtWhen(j.dueAt)}</span>
           {showWho && <span>{name(j.assignedTo)}</span>}
+          {j.fl === 'declined' && <span className="font-semibold text-bad">Declined{j.flNote ? ': ' + j.flNote : ''}</span>}
+          {j.fl === 'accepted' && j.status === 'assigned' && <span className="font-semibold text-ok">Accepted{j.flNote ? ': ' + j.flNote : ''}</span>}
           <span>#{j.no}</span>
         </div>
       </div>
@@ -32,6 +34,10 @@ export function JobCard({ j, showWho = true }: { j: Job; showWho?: boolean }) {
 
 /** Big, one-hand job card for field staff. */
 function FieldCard({ j }: { j: Job }) {
+  const { me, saveJob } = useStore()
+  const [ask, setAsk] = useState<'accepted' | 'declined' | null>(null)
+  const [note, setNote] = useState('')
+  const needAnswer = me.role === 'freelancer' && j.status === 'assigned' && j.fl !== 'accepted'
   const Icon = JOB_ICON[j.type]
   const next = j.status === 'assigned' ? 'Start trip' : j.status === 'onway' ? 'Reached site' : 'Finish job'
   return (
@@ -47,17 +53,33 @@ function FieldCard({ j }: { j: Job }) {
           </div>
         </div>
       </button>
+      {j.pay?.amount ? <div className="flex items-center justify-between border-t border-line px-4 py-2 text-sm"><span className="text-muted">Your payment for this job</span><b className="num text-ok">{rupee(j.pay.amount)}</b></div> : null}
+      {needAnswer ? (
+        <div className="border-t border-line bg-sunk/40 p-3">
+          {j.fl === 'declined' && <p className="mb-2 text-xs font-semibold text-bad">You declined this job{j.flNote ? ': ' + j.flNote : ''}. You can still accept it.</p>}
+          {ask ? (
+            <div className="space-y-2">
+              <input className="input" autoFocus value={note} onChange={(e) => setNote(e.target.value)} placeholder={ask === 'accepted' ? 'Note (optional), eg: can come tomorrow 10 AM' : 'Reason, eg: busy today'} />
+              <div className="grid grid-cols-2 gap-2"><button className="btn-light" onClick={() => setAsk(null)}>Back</button>
+                <button className={`btn text-white ${ask === 'accepted' ? 'bg-ok' : 'bg-bad'}`} onClick={() => { saveJob({ ...j, fl: ask, flNote: note.trim() || undefined, flAt: new Date().toISOString() }); setAsk(null); setNote('') }}>{ask === 'accepted' ? 'Accept job' : 'Decline job'}</button></div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2"><button className="btn-light text-bad" onClick={() => setAsk('declined')}>Decline</button><button className="btn bg-ok py-3 text-base text-white" onClick={() => setAsk('accepted')}><CheckCircle2 size={18} /> Accept</button></div>
+          )}
+        </div>
+      ) : (
       <div className="grid grid-cols-[auto_1fr] gap-2 border-t border-line bg-sunk/40 p-3">
         {j.phone ? <a href={'tel:+91' + j.phone} className="btn-light px-4" aria-label={'Call ' + j.name}><Phone size={17} /></a> : <span />}
         <button onClick={() => go('job-' + j.id)} className={`btn py-3 text-base text-white ${j.status === 'working' ? 'bg-ok' : j.status === 'onway' ? 'bg-brand' : 'bg-sr'}`}>{j.status === 'working' ? <CheckCircle2 size={18} /> : j.status === 'onway' ? <Navigation size={18} /> : <PlayCircle size={18} />} {next}</button>
       </div>
+      )}
     </div>
   )
 }
 
 export default function Jobs() {
   const { me } = useStore()
-  return me.role === 'technician' ? <FieldView /> : <OfficeView />
+  return isField(me.role) ? <FieldView /> : <OfficeView />
 }
 
 function FieldView() {
@@ -112,7 +134,7 @@ function OfficeView() {
               return (
                 <button key={s.id} onClick={() => setWho(who === s.id ? '' : s.id)} className={`flex items-start gap-3 bg-card p-4 text-left transition hover:bg-sunk/50 ${who === s.id ? 'ring-2 ring-inset ring-brand' : ''}`}>
                   <span className="relative"><Avatar name={s.name} size={38} /><span className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full ring-2 ring-white ${cur ? (cur.status === 'working' ? 'bg-violet' : 'bg-warn') : 'bg-ok'}`} /></span>
-                  <div className="min-w-0 text-sm"><b>{s.name}</b>
+                  <div className="min-w-0 text-sm"><b>{s.name}</b>{s.role === 'freelancer' && <span className="ml-1.5 rounded bg-violet/10 px-1.5 text-[10px] font-semibold text-violet">Freelancer</span>}
                     {cur ? <div className={`truncate text-xs font-semibold ${cur.status === 'working' ? 'text-violet' : 'text-accent'}`}>{JOB_STATUS[cur.status]} · {cur.name}</div>
                       : next ? <div className="truncate text-xs text-muted">Free · next: {next.name}, {fmtWhen(next.dueAt)}</div> : <div className="text-xs text-ok">Free · no jobs waiting</div>}
                   </div>

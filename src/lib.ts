@@ -1,5 +1,6 @@
 // ---------- Types ----------
-export type Role = 'owner' | 'manager' | 'sales' | 'technician' | 'office'
+export type Role = 'owner' | 'manager' | 'sales' | 'technician' | 'office' | 'freelancer'
+export const isField = (r?: Role) => r === 'technician' || r === 'freelancer'
 export const isBoss = (r?: Role) => r === 'owner' || r === 'manager'
 export type Status = 'new' | 'talking' | 'interested' | 'quote_sent' | 'won' | 'lost'
 export type Source = 'whatsapp' | 'whatsapp_ad' | 'facebook' | 'instagram' | 'website' | 'walkin' | 'referral' | 'excel' | 'manual'
@@ -20,6 +21,8 @@ export interface Job {
   doneAt?: string; doneLat?: number; doneLng?: number
   work?: string; before?: string[]; after?: string[]; signature?: string; signedBy?: string
   charge?: number; collected?: number; cancelReason?: string
+  fl?: 'accepted' | 'declined'; flNote?: string; flAt?: string
+  pay?: { amount: number; paidAt?: string; paidBy?: string }
 }
 export interface Asset { id: string; customerId?: string; name: string; phone: string; place?: string; machine: string; serial?: string; installedAt: string; warrantyEnd: string; amcEnd?: string; jobId?: string; quoteId?: string; notes?: string }
 export interface Payroll { id: string; staffId: string; month: string; advance: number; bonus: number; deduction: number; note?: string; paidAt?: string; paidAmount?: number }
@@ -71,7 +74,7 @@ export const SOURCE_LABEL: Record<Source, string> = {
   whatsapp: 'WhatsApp', whatsapp_ad: 'WhatsApp ad', facebook: 'Facebook ad form', instagram: 'Instagram', website: 'Website', walkin: 'Shop visit', referral: 'Referral', excel: 'Excel upload', manual: 'Added by staff',
 }
 export const CHANNEL_LABEL: Record<Channel, string> = { whatsapp: 'Chatted on WhatsApp', call: 'Phone call', visit: 'Visited shop / site', no_reply: 'No reply from customer' }
-export const ROLE_LABEL: Record<Role, string> = { owner: 'Owner', manager: 'Manager', sales: 'Sales & telecaller', technician: 'Field staff (delivery / service)', office: 'Accountant / office' }
+export const ROLE_LABEL: Record<Role, string> = { owner: 'Owner', manager: 'Manager', sales: 'Sales & telecaller', technician: 'Field staff (delivery / service)', office: 'Accountant / office', freelancer: 'Freelancer (paid per job)' }
 export const SKILL_LABEL: Record<Skill, string> = { delivery: 'Delivery & driving', installation: 'Installation', service: 'Service & repair' }
 export const JOB_LABEL: Record<JobType, string> = { delivery: 'Delivery', installation: 'Installation', service: 'Service / repair', amc: 'AMC visit' }
 export const JOB_SKILL: Record<JobType, Skill> = { delivery: 'delivery', installation: 'installation', service: 'service', amc: 'service' }

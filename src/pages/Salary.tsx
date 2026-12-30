@@ -12,7 +12,7 @@ export default function Salary() {
   const [open, setOpen] = useState<Staff | null>(null)
   const [rules, setRules] = useState(false)
   if (me.role !== 'owner') return <p className="p-6 text-muted">Only the owner can see salaries.</p>
-  const people = staff.filter((s) => s.active && s.role !== 'owner')
+  const people = staff.filter((s) => s.active && s.role !== 'owner' && s.role !== 'freelancer')
   const rows = people.map((s) => {
     const pr = payroll.find((p) => p.id === `${s.id}_${month}`)
     return { s, pr, base: pay[s.id]?.salary || 0, r: salaryFor({ staffId: s.id, month, base: pay[s.id]?.salary || 0, att, jobs, rules: settings.rules, payroll: pr }) }

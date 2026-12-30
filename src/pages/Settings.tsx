@@ -105,7 +105,7 @@ function PersonModal({ p: start, onClose }: { p: Staff & { password?: string; is
   const [p, setP] = useState(start)
   const [busy, setBusy] = useState(false)
   const [shown, setShown] = useState<string | null>(null)
-  const roles: Role[] = me.role === 'owner' ? ['owner', 'manager', 'sales', 'office', 'technician'] : ['sales', 'office', 'technician']
+  const roles: Role[] = me.role === 'owner' ? ['owner', 'manager', 'sales', 'office', 'technician', 'freelancer'] : ['sales', 'office', 'technician', 'freelancer']
   const locked = me.role === 'manager' && (start.role === 'owner' || start.role === 'manager') && !start.isNew
   const toggle = (k: Skill) => setP({ ...p, skills: p.skills?.includes(k) ? p.skills.filter((x) => x !== k) : [...(p.skills || []), k] })
   const save = async () => {

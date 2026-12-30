@@ -26,7 +26,7 @@ function ManagerView() {
   const [off, setOff] = useState(0)
   const [cell, setCell] = useState<{ staffId: string; date: string } | null>(null)
   const M = useMonth(off)
-  const people = staff.filter((s) => s.active && s.role !== 'owner')
+  const people = staff.filter((s) => s.active && s.role !== 'owner' && s.role !== 'freelancer')
   const today = dayKey(new Date())
   const tAtt = people.map((p) => ({ p, a: att.find((x) => x.staffId === p.id && x.date === today) }))
   const inNow = tAtt.filter((x) => x.a?.in).length

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, FileText, Phone, Search, Send, ClipboardCheck, Megaphone } from 'lucide-react'
+import { ArrowLeft, FileText, Phone, Search, Send, ClipboardCheck, Megaphone, Zap } from 'lucide-react'
 import { useStore } from '../store'
 import { Avatar, StatusPill, SourceIcon } from '../components/ui'
 import { useLeadActions } from '../components/LeadBits'
@@ -28,6 +28,7 @@ export default function Inbox({ id }: { id?: string }) {
   const cur = leads.find((l) => l.id === id)
   useEffect(() => { if (cur) { markRead(cur.id); setTimeout(() => end.current?.scrollIntoView({ block: 'end' }), 30) } }, [cur?.id, cur?.msgs.length]) // eslint-disable-line react-hooks/exhaustive-deps
   const [sending, setSending] = useState(false)
+  const [quick, setQuick] = useState(false)
   const send = async (t = text) => { if (!t.trim() || !cur || sending) return; setSending(true); const ok = await sendMsg(cur.id, t.trim(), meId!); setSending(false); if (ok) setText('') }
   const waitingCount = base.filter((l) => waiting(l)).length
 
@@ -70,7 +71,7 @@ export default function Inbox({ id }: { id?: string }) {
             <button className="grid h-10 w-10 place-items-center md:hidden" onClick={() => go('inbox')} aria-label="Back to chats"><ArrowLeft size={18} /></button>
             <button className="flex min-w-0 flex-1 items-center gap-2.5 text-left" onClick={() => go('lead-' + cur.id)}>
               <Avatar name={cur.name} size={36} />
-              <div className="min-w-0"><div className="truncate font-bold">{cur.name}{cur.business ? ' · ' + cur.business : ''}</div><div className="flex items-center gap-2 text-xs text-muted">{fmtPhone(cur.phone)} <StatusPill status={cur.status} /></div></div>
+              <div className="min-w-0"><div className="truncate font-bold">{cur.name}{cur.business ? ' · ' + cur.business : ''}</div><div className="flex items-center gap-2 whitespace-nowrap text-xs text-muted">{fmtPhone(cur.phone)} <StatusPill status={cur.status} /></div></div>
             </button>
             <a href={telLink(cur.phone)} className="btn-light px-3" aria-label="Call"><Phone size={16} /></a>
             <button className="btn-light px-3 sm:px-4" onClick={() => go('quote-new-' + cur.id)} aria-label="Make quotation"><FileText size={16} /> <span className="hidden sm:inline">Quotation</span></button>
@@ -93,8 +94,9 @@ export default function Inbox({ id }: { id?: string }) {
             <div ref={end} />
           </div>
           <div className="border-t border-line bg-card p-2 pb-[max(8px,env(safe-area-inset-bottom))]">
-            <div className="scroll-thin mb-2 flex gap-1.5 overflow-x-auto">{QUICK.map((t) => <button key={t} className="chip shrink-0 text-xs" onClick={() => send(t)}>{t.length > 34 ? t.slice(0, 32) + '…' : t}</button>)}</div>
+            <div className={`scroll-thin mb-2 gap-1.5 overflow-x-auto ${quick ? 'flex' : 'hidden sm:flex'}`}>{QUICK.map((t) => <button key={t} className="chip shrink-0 text-xs" onClick={() => send(t)}>{t.length > 34 ? t.slice(0, 32) + '…' : t}</button>)}</div>
             <div className="flex gap-2">
+              <button type="button" className={`btn-light px-3 sm:hidden ${quick ? 'border-brand text-brand' : ''}`} onClick={() => setQuick(!quick)} aria-label="Quick replies"><Zap size={16} /></button>
               <input className="input" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="Type a reply…" aria-label="Reply" />
               <button className="btn-wa px-4" onClick={() => send()} disabled={!text.trim() || sending} aria-label="Send"><Send size={16} /></button>
             </div>

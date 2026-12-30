@@ -113,7 +113,7 @@ export default function QuoteView({ q, onClose }: { q: Quote; onClose: () => voi
         <button className="btn-light" onClick={() => printQuote(q)}><Printer size={15} /> Print / PDF</button>
         {q.status !== 'accepted' && <button className="btn-light" onClick={() => { onClose(); go('quote-' + q.id) }}><Pencil size={15} /> Edit</button>}
         <button className="btn-light" onClick={revise}><Copy size={15} /> Revise</button>
-        {(q.status === 'sent' || q.status === 'draft') && me.role !== 'technician' && <>
+        {(q.status === 'sent' || q.status === 'draft') && me.role !== 'technician' && me.role !== 'freelancer' && <>
           <button className="btn-light text-bad" onClick={() => { setQuoteStatus(q.id, 'rejected', meId!); toast('Marked rejected'); onClose() }}><XCircle size={15} /> Rejected</button>
           <button className="btn bg-ok text-white" onClick={() => { setQuoteStatus(q.id, 'accepted', meId!); toast('Order confirmed 🎉'); onClose() }}><CheckCircle2 size={15} /> Accepted – make order</button>
         </>}

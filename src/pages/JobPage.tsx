@@ -117,10 +117,10 @@ function JobView({ j, onEdit }: { j: Job; onEdit: () => void }) {
       <button onClick={() => (history.length > 1 ? history.back() : go('jobs'))} className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink"><ArrowLeft size={16} /> Back</button>
       <div className="card p-4">
         <div className="flex flex-wrap items-start gap-3">
-          <span className="grid h-12 w-12 place-items-center rounded-full bg-brand/12 text-brand"><Icon size={22} /></span>
+          <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-brand to-[#2f5d9b] text-white shadow-soft"><Icon size={22} /></span>
           <div className="min-w-0 flex-1">
             <div className="text-xs font-semibold text-muted">{JOB_LABEL[j.type]} · Job #{j.no}</div>
-            <h1 className="font-num text-2xl font-bold leading-tight">{j.name}</h1>
+            <h1 className="text-2xl font-bold leading-tight tracking-tight">{j.name}</h1>
             <div className="mt-1 flex flex-wrap items-center gap-2 text-sm"><span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${JOB_TONE[j.status]}`}>{JOB_STATUS[j.status]}</span><span className="text-muted">{name(j.assignedTo)} · {fmtWhen(j.dueAt)}</span></div>
           </div>
           {boss && j.status !== 'done' && j.status !== 'cancelled' && <button className="btn-light" onClick={onEdit}><Pencil size={15} /> Edit</button>}
@@ -139,21 +139,38 @@ function JobView({ j, onEdit }: { j: Job; onEdit: () => void }) {
         </div>
       </div>
 
-      {canAct && j.status !== 'done' && j.status !== 'cancelled' && (
-        <div className="card mt-4 p-4">
-          {j.status === 'assigned' && <button className="btn-accent w-full py-3 text-base" disabled={!!busy} onClick={() => step('onway')}>{busy ? <RefreshCw size={18} className="animate-spin" /> : <PlayCircle size={18} />} {busy || 'Start trip'}</button>}
-          {j.status === 'onway' && <button className="btn-primary w-full py-3 text-base" disabled={!!busy} onClick={() => step('working')}>{busy ? <RefreshCw size={18} className="animate-spin" /> : <Map size={18} />} {busy || 'Reached site'}</button>}
-          {j.status === 'working' && <button className="btn w-full bg-ok py-3 text-base text-white" onClick={() => setFinish(true)}><CheckCircle2 size={18} /> Finish job – photos & signature</button>}
-          <p className="mt-2 text-center text-xs text-muted">Time and GPS location are saved at each step.</p>
-          {boss && <button className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-bad" onClick={() => setCancel(true)}><XCircle size={13} /> Cancel this job</button>}
-        </div>
-      )}
+      {canAct && j.status !== 'done' && j.status !== 'cancelled' && (() => {
+        const steps = [
+          { k: 'onway', t: 'Start trip', icon: PlayCircle, at: j.startedAt, color: 'bg-sr', run: () => step('onway') },
+          { k: 'working', t: 'Reached site', icon: Map, at: j.reachedAt, color: 'bg-brand', run: () => step('working') },
+          { k: 'done', t: 'Finish job', icon: CheckCircle2, at: undefined as string | undefined, color: 'bg-ok', run: () => setFinish(true) },
+        ]
+        const cur = j.status === 'assigned' ? 0 : j.status === 'onway' ? 1 : 2
+        return (
+          <div className="card mt-4 p-4">
+            <div className="mb-3 flex items-center gap-2">{steps.map((st, i) => <div key={st.k} className={`h-1.5 flex-1 rounded-full transition-colors ${i < cur ? 'bg-ok' : i === cur ? 'bg-brand' : 'bg-line'}`} />)}</div>
+            <div className="space-y-2.5">
+              {steps.map((st, i) => {
+                const done = i < cur, now = i === cur
+                return (
+                  <button key={st.k} disabled={!now || !!busy} onClick={st.run}
+                    className={`flex w-full items-center gap-3 rounded-2xl px-4 text-left transition active:scale-[.99] ${now ? `${st.color} py-4 text-white shadow-lift` : done ? 'border border-ok/30 bg-ok/[.06] py-3 text-ok' : 'border border-line bg-card py-3 text-muted'}`}>
+                    <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${now ? 'bg-white/20' : done ? 'bg-ok/15' : 'bg-sunk'}`}>{done ? <CheckCircle2 size={20} /> : busy && now ? <RefreshCw size={20} className="animate-spin" /> : <st.icon size={20} />}</span>
+                    <span className="flex-1"><span className={`block font-bold ${now ? 'text-[17px]' : ''}`}>{i + 1}. {st.t}</span><span className={`block text-xs ${now ? 'text-white/80' : ''}`}>{done && st.at ? 'Done at ' + fmtWhen(st.at) : now ? (busy || (i === 2 ? 'Photos, notes and customer signature' : 'Tap when ready – saves time and GPS')) : 'Next step'}</span></span>
+                  </button>
+                )
+              })}
+            </div>
+            {boss && <button className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-bad" onClick={() => setCancel(true)}><XCircle size={13} /> Cancel this job</button>}
+          </div>
+        )
+      })()}
 
       <section className="card mt-4 p-4">
-        <h2 className="mb-3 font-num text-lg font-bold">Proof & timeline</h2>
+        <h2 className="mb-4 text-base font-bold">Proof & timeline</h2>
         <ol className="space-y-2.5 text-sm">
           {tl.map(([t, at, link]) => (
-            <li key={t} className={`flex gap-3 ${at ? '' : 'opacity-40'}`}><span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${at ? 'bg-ok' : 'bg-line'}`} />
+            <li key={t} className={`relative flex gap-3 pb-1 ${at ? '' : 'opacity-45'}`}><span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full ${at ? 'bg-ok text-white' : 'border-2 border-line bg-card'}`}>{at ? <CheckCircle2 size={12} /> : null}</span>
               <div><b>{t}</b><div className="text-xs text-muted">{at ? fmtWhen(at) : 'Not yet'}{link ? <> · <a className="font-semibold text-brand underline" href={link} target="_blank" rel="noreferrer">see location</a></> : null}</div></div></li>
           ))}
           {j.status === 'cancelled' && <li className="font-semibold text-bad">Cancelled{j.cancelReason ? ': ' + j.cancelReason : ''}</li>}

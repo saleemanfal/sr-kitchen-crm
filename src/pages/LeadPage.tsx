@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AlarmClock, ArrowLeft, ArrowRightLeft, Check, ClipboardCheck, FileText, MessageCircle, NotebookPen, Pencil, Phone, Sparkles, Store, Trophy, UserRound, PhoneOff } from 'lucide-react'
+import { AlarmClock, ArrowLeft, ArrowRightLeft, Check, ClipboardCheck, FileText, MessageCircle, NotebookPen, Pencil, Phone, Sparkles, Store, Trophy, UserRound, PhoneOff , Wrench } from 'lucide-react'
 import { useStore } from '../store'
 import { Avatar, Modal, SourceTag, StatusPill, toast } from '../components/ui'
 import { LeadForm, useLeadActions } from '../components/LeadBits'
@@ -48,7 +48,8 @@ export default function LeadPage({ id }: { id: string }) {
           <button className="btn-wa" onClick={() => go('inbox-' + l.id)}><MessageCircle size={16} /> WhatsApp chat ({l.msgs.length})</button>
           <a className="btn-light" href={telLink(l.phone)}><Phone size={16} /> Call</a>
           <button className="btn-primary" onClick={() => a.update(l)}><ClipboardCheck size={16} /> Update</button>
-          <button className="btn-light" onClick={() => go('quote-new-' + l.id)}><FileText size={16} /> New quotation</button>
+          <button className="btn-light" onClick={() => go('quote-new-' + l.id)}><FileText size={16} /> Quotation</button>
+          <button className="btn-light" onClick={() => go('job-new-' + l.id)}><Wrench size={16} /> Give job</button>
         </div>
       </div>
 

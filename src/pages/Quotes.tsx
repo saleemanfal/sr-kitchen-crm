@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MessageCircle, Plus, Search, Wallet } from 'lucide-react'
+import { MessageCircle, Plus, Search, Wallet, FileText, Hourglass, Trophy, IndianRupee } from 'lucide-react'
 import { useStore } from '../store'
 import { Bar, Empty, Field, Header, Modal, Stat, toast } from '../components/ui'
 import QuoteView from '../components/QuoteView'
@@ -26,11 +26,11 @@ export default function Quotes() {
   return (
     <div>
       <Header title="Quotations & orders" actions={<button className="btn-primary" onClick={() => go('quote-new')}><Plus size={16} /> New quotation</button>} />
-      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Quotations sent (month)" value={sentM.length} tone="brand" hint={rupee(sentM.reduce((a, x) => a + qTotals(x).total, 0))} />
-        <Stat label="Waiting for answer" value={mine.filter((x) => x.status === 'sent').length} tone="accent" onClick={() => { setTab('quotes'); setF('sent') }} />
-        <Stat label="Orders won" value={acc.length} tone="ok" hint={rupee(acc.reduce((a, x) => a + qTotals(x).total, 0))} onClick={() => setTab('orders')} />
-        <Stat label="Payment pending" value={rupee(pending)} tone={pending ? 'bad' : 'ok'} onClick={() => setTab('orders')} />
+      <div className="rise mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat icon={FileText} label="Quotations sent (month)" value={sentM.length} tone="brand" hint={rupee(sentM.reduce((a, x) => a + qTotals(x).total, 0))} />
+        <Stat icon={Hourglass} label="Waiting for answer" value={mine.filter((x) => x.status === 'sent').length} tone="accent" onClick={() => { setTab('quotes'); setF('sent') }} />
+        <Stat icon={Trophy} label="Orders won" value={acc.length} tone="ok" hint={rupee(acc.reduce((a, x) => a + qTotals(x).total, 0))} onClick={() => setTab('orders')} />
+        <Stat icon={IndianRupee} label="Payment pending" value={pending} format={(n) => rupee(n)} tone={pending ? 'bad' : 'ok'} onClick={() => setTab('orders')} />
       </div>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <div className="inline-flex rounded-lg border border-line bg-card p-1">

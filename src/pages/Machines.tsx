@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MessageCircle, Plus, ShieldCheck, Wrench } from 'lucide-react'
+import { MessageCircle, Plus, ShieldCheck, Wrench, AlarmClock, ShieldAlert, BadgeCheck } from 'lucide-react'
 import { useStore } from '../store'
 import { Confirm, Empty, Field, Header, Modal, Stat, toast } from '../components/ui'
 import { go } from '../router'
@@ -8,7 +8,7 @@ import { cleanPhone, dayKey, fmtDateY, fmtPhone, uid, waLink, type Asset } from 
 const daysTo = (d?: string) => (d ? Math.ceil((new Date(d + 'T23:59:59').getTime() - Date.now()) / 86400000) : -9999)
 export function cover(a: Asset) {
   const w = daysTo(a.warrantyEnd), m = daysTo(a.amcEnd)
-  if (m >= 0) return { label: 'AMC till ' + fmtDateY(a.amcEnd!), tone: 'bg-ok/15 text-ok', left: m, kind: 'amc' as const }
+  if (m >= 0) return { label: 'AMC till ' + fmtDateY(a.amcEnd!), tone: 'bg-[#2563eb]/10 text-[#2563eb]', left: m, kind: 'amc' as const }
   if (w >= 0) return { label: 'Warranty till ' + fmtDateY(a.warrantyEnd), tone: w <= 30 ? 'bg-accent/15 text-accent' : 'bg-ok/15 text-ok', left: w, kind: 'warranty' as const }
   return { label: 'No cover (ended ' + fmtDateY(a.amcEnd && a.amcEnd > a.warrantyEnd ? a.amcEnd : a.warrantyEnd) + ')', tone: 'bg-bad/10 text-bad', left: -1, kind: 'none' as const }
 }
@@ -31,10 +31,11 @@ export default function Machines() {
   return (
     <div className="mx-auto max-w-5xl">
       <Header title="Warranty & AMC" sub="Every machine sold, with its warranty. Call customers before cover ends and sell an AMC." actions={<button className="btn-primary" onClick={() => setEdit({ id: uid('m'), name: '', phone: '', machine: '', installedAt: new Date().toISOString(), warrantyEnd: dayKey(new Date(Date.now() + 365 * 86400000)) })}><Plus size={16} /> Add machine</button>} />
-      <div className="mb-5 grid grid-cols-3 gap-3">
-        <Stat label="Machines" value={assets.length} tone="brand" />
-        <Stat label="Cover ends in 30 days" value={soon.length} tone={soon.length ? 'accent' : 'ok'} hint="Good time to offer AMC" onClick={() => setTab('soon')} />
-        <Stat label="No cover now" value={none.length} tone={none.length ? 'bad' : 'ok'} onClick={() => setTab('none')} />
+      <div className="rise mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat icon={ShieldCheck} label="Under warranty" value={assets.filter((a) => cover(a).kind === 'warranty').length} tone="ok" hint={`${assets.length} machines in total`} onClick={() => setTab('all')} />
+        <Stat icon={BadgeCheck} label="Active AMC" value={assets.filter((a) => cover(a).kind === 'amc').length} tone="brand" onClick={() => setTab('all')} />
+        <Stat icon={AlarmClock} label="Ending within 30 days" value={soon.length} tone={soon.length ? 'accent' : 'ok'} hint="Good time to offer AMC" onClick={() => setTab('soon')} />
+        <Stat icon={ShieldAlert} label="No coverage" value={none.length} tone={none.length ? 'bad' : 'ok'} onClick={() => setTab('none')} />
       </div>
       <div className="mb-3 flex flex-wrap items-center gap-1.5">
         <button className={`chip ${tab === 'soon' ? 'chip-on' : ''}`} onClick={() => setTab('soon')}>Ending soon</button>

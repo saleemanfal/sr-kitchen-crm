@@ -1,5 +1,5 @@
 import { Camera, FileSpreadsheet, Footprints, Globe, MessageCircle, UserPlus, Users, X } from 'lucide-react'
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { SOURCE_LABEL, STATUS_LABEL, STATUS_TONE, type Source, type Status } from '../lib'
 
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
@@ -9,10 +9,11 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
     return () => window.removeEventListener('keydown', k)
   }, [onClose])
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-black/45 sm:items-start sm:p-8" onMouseDown={onClose}>
-      <div role="dialog" aria-label={title} className={`w-full rounded-t-2xl border border-line bg-card shadow-2xl sm:rounded-xl ${wide ? 'sm:max-w-3xl' : 'sm:max-w-lg'}`} onMouseDown={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between border-b border-line px-5 py-3">
-          <h3 className="font-num text-lg font-bold">{title}</h3>
+    <div className="fixed inset-0 z-50 flex animate-fade items-end justify-center overflow-y-auto bg-navy/50 backdrop-blur-[2px] sm:items-start sm:p-8" onMouseDown={onClose}>
+      <div role="dialog" aria-label={title} className={`w-full animate-sheet rounded-t-3xl border border-line bg-card shadow-pop sm:animate-pop sm:rounded-2xl ${wide ? 'sm:max-w-3xl' : 'sm:max-w-lg'}`} onMouseDown={(e) => e.stopPropagation()}>
+        <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-line sm:hidden" />
+        <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
+          <h3 className="text-lg font-bold">{title}</h3>
           <button onClick={onClose} className="grid h-10 w-10 place-items-center rounded-lg text-muted hover:bg-sunk" aria-label="Close"><X size={18} /></button>
         </div>
         <div className="max-h-[80vh] overflow-y-auto p-5 sm:max-h-none">{children}</div>
@@ -34,7 +35,7 @@ export function Confirm({ text, yes, onYes, onClose, danger }: { text: string; y
 }
 
 export function StatusPill({ status }: { status: Status }) {
-  return <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-bold ${STATUS_TONE[status]}`}>{STATUS_LABEL[status]}</span>
+  return <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_TONE[status]}`}>{STATUS_LABEL[status]}</span>
 }
 
 export function SourceIcon({ source, size = 14 }: { source: Source; size?: number }) {
@@ -55,7 +56,8 @@ export function SourceTag({ source }: { source: Source }) {
 }
 
 export function Avatar({ name, size = 32, tone = 'brand' }: { name: string; size?: number; tone?: 'brand' | 'accent' }) {
-  return <span className={`grid shrink-0 place-items-center rounded-full font-bold ${tone === 'brand' ? 'bg-brand/15 text-brand' : 'bg-accent/15 text-accent'}`} style={{ width: size, height: size, fontSize: size * 0.42 }}>{name.trim()[0]?.toUpperCase()}</span>
+  const n = name.trim().split(/\s+/); const ini = ((n[0]?.[0] || '') + (n[1]?.[0] || '')).toUpperCase()
+  return <span className={`grid shrink-0 place-items-center rounded-full font-semibold ring-2 ring-white ${tone === 'brand' ? 'bg-gradient-to-br from-brand to-[#2a4f86] text-white' : 'bg-accent/15 text-accent'}`} style={{ width: size, height: size, fontSize: size * 0.38 }}>{ini || '?'}</span>
 }
 
 export function Logo({ size = 40 }: { size?: number }) {
@@ -68,9 +70,9 @@ export function Field({ label, children, className = '', hint }: { label: string
 
 export function Header({ title, sub, actions }: { title: string; sub?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="font-num text-[28px] font-bold leading-tight tracking-tight sm:text-[32px]">{title}</h1>
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="text-[24px] font-bold leading-tight tracking-tight text-ink sm:text-[28px]">{title}</h1>
         {sub && <p className="mt-1 text-sm text-muted">{sub}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -78,20 +80,41 @@ export function Header({ title, sub, actions }: { title: string; sub?: ReactNode
   )
 }
 
-export function Stat({ label, value, hint, tone, onClick }: { label: string; value: ReactNode; hint?: string; tone?: 'bad' | 'ok' | 'accent' | 'brand'; onClick?: () => void }) {
-  const c = tone === 'bad' ? 'text-bad' : tone === 'ok' ? 'text-ok' : tone === 'accent' ? 'text-accent' : tone === 'brand' ? 'text-brand' : 'text-ink'
+/** Number that counts up when it first appears. */
+export function CountUp({ value, format = (n: number) => n.toLocaleString('en-IN') }: { value: number; format?: (n: number) => string }) {
+  const [v, setV] = useState(0)
+  const from = useRef(0)
+  useEffect(() => {
+    const start = performance.now(), a = from.current, dur = 700
+    let raf = 0
+    const tick = (t: number) => { const k = Math.min(1, (t - start) / dur); const e = 1 - Math.pow(1 - k, 3); setV(a + (value - a) * e); if (k < 1) raf = requestAnimationFrame(tick); else from.current = value }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [value])
+  return <>{format(Math.round(v))}</>
+}
+
+const TONE: Record<string, { text: string; soft: string }> = {
+  bad: { text: 'text-bad', soft: 'bg-bad/10 text-bad' }, ok: { text: 'text-ok', soft: 'bg-ok/10 text-ok' }, accent: { text: 'text-accent', soft: 'bg-warn/15 text-accent' },
+  brand: { text: 'text-brand', soft: 'bg-brand/10 text-brand' }, sr: { text: 'text-sr', soft: 'bg-sr/10 text-sr' }, violet: { text: 'text-violet', soft: 'bg-violet/10 text-violet' }, none: { text: 'text-ink', soft: 'bg-sunk text-muted' },
+}
+export function Stat({ label, value, hint, tone, onClick, icon: Icon, format }: { label: string; value: ReactNode; hint?: string; tone?: 'bad' | 'ok' | 'accent' | 'brand' | 'sr' | 'violet'; onClick?: () => void; icon?: typeof X; format?: (n: number) => string }) {
+  const t = TONE[tone || 'none']
   const Tag = onClick ? 'button' : 'div'
   return (
-    <Tag onClick={onClick} className={`card flex flex-col justify-start p-4 text-left ${onClick ? 'transition hover:border-brand' : ''}`}>
-      <div className="text-xs font-semibold text-muted">{label}</div>
-      <div className={`num mt-1 text-[30px] font-bold leading-none ${c}`}>{value}</div>
-      {hint && <div className="mt-1.5 text-xs text-muted">{hint}</div>}
+    <Tag onClick={onClick} className={`card group relative flex flex-col justify-start overflow-hidden p-4 text-left sm:p-5 ${onClick ? 'transition hover:-translate-y-0.5 hover:shadow-lift' : ''}`}>
+      <div className="flex items-start justify-between gap-2">
+        <div className="text-[13px] font-medium text-muted">{label}</div>
+        {Icon && <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${t.soft}`}><Icon size={18} /></span>}
+      </div>
+      <div className={`num mt-1 font-bold leading-none tracking-tight ${(typeof value === 'number' && format ? format(value) : String(value)).length > 7 ? 'text-[22px] sm:text-[24px]' : 'text-[28px] sm:text-[32px]'} ${tone === 'bad' || tone === 'accent' ? t.text : 'text-ink'}`}>{typeof value === 'number' ? <CountUp value={value} format={format} /> : value}</div>
+      {hint && <div className="mt-2 text-xs text-muted">{hint}</div>}
     </Tag>
   )
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <div className="px-4 py-8 text-center text-sm text-muted">{children}</div>
+  return <div className="px-4 py-10 text-center text-sm text-muted"><div className="mx-auto mb-2 grid h-10 w-10 place-items-center rounded-full bg-sunk text-lg">✓</div>{children}</div>
 }
 
 export function Section({ title, count, tone, children, action }: { title: string; count?: number; tone?: 'bad' | 'brand' | 'accent' | 'violet'; children: ReactNode; action?: ReactNode }) {
@@ -99,8 +122,8 @@ export function Section({ title, count, tone, children, action }: { title: strin
   return (
     <section className="mb-6">
       <div className="mb-2 flex items-center gap-2">
-        <h2 className="font-num text-lg font-bold">{title}</h2>
-        {count !== undefined && <span className={`num rounded-full px-2 text-sm font-bold ${count ? c : 'bg-sunk text-muted'}`}>{count}</span>}
+        <h2 className="text-base font-bold">{title}</h2>
+        {count !== undefined && <span className={`num min-w-[24px] rounded-full px-2 text-center text-xs font-bold leading-6 ${count ? c : 'bg-sunk text-muted'}`}>{count}</span>}
         <div className="flex-1" />{action}
       </div>
       {children}
@@ -112,7 +135,7 @@ export function toast(msg: string) {
   const el = document.createElement('div')
   el.textContent = msg
   el.setAttribute('role', 'status')
-  el.className = 'fixed bottom-5 left-1/2 z-[100] max-w-[90vw] -translate-x-1/2 rounded-lg bg-ink px-4 py-2.5 text-sm font-semibold text-bg shadow-lg'
+  el.className = 'fixed bottom-20 left-1/2 z-[100] max-w-[90vw] -translate-x-1/2 animate-rise rounded-xl bg-navy px-4 py-3 text-sm font-medium text-white shadow-pop lg:bottom-6'
   document.body.appendChild(el)
   setTimeout(() => el.remove(), 2800)
 }

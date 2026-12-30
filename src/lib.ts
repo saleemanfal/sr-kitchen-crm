@@ -62,8 +62,8 @@ export interface Data {
 // ---------- Labels ----------
 export const STATUS_LABEL: Record<Status, string> = { new: 'New', talking: 'Talking', interested: 'Interested', quote_sent: 'Quotation sent', won: 'Order won', lost: 'Lost' }
 export const STATUS_TONE: Record<Status, string> = {
-  new: 'bg-accent/15 text-accent', talking: 'bg-sunk text-ink', interested: 'bg-brand/12 text-brand',
-  quote_sent: 'bg-violet/15 text-violet', won: 'bg-ok/15 text-ok', lost: 'bg-bad/10 text-bad',
+  new: 'bg-sr/10 text-sr', talking: 'bg-[#0ea5e9]/10 text-[#0369a1]', interested: 'bg-brand/10 text-brand',
+  quote_sent: 'bg-violet/12 text-violet', won: 'bg-ok/12 text-ok', lost: 'bg-bad/10 text-bad',
 }
 export const FLOW: Status[] = ['new', 'talking', 'interested', 'quote_sent', 'won']
 export const OPEN: Status[] = ['new', 'talking', 'interested', 'quote_sent']
@@ -76,14 +76,14 @@ export const SKILL_LABEL: Record<Skill, string> = { delivery: 'Delivery & drivin
 export const JOB_LABEL: Record<JobType, string> = { delivery: 'Delivery', installation: 'Installation', service: 'Service / repair', amc: 'AMC visit' }
 export const JOB_SKILL: Record<JobType, Skill> = { delivery: 'delivery', installation: 'installation', service: 'service', amc: 'service' }
 export const JOB_STATUS: Record<JobStatus, string> = { assigned: 'Assigned', onway: 'On the way', working: 'Working at site', done: 'Done', cancelled: 'Cancelled' }
-export const JOB_TONE: Record<JobStatus, string> = { assigned: 'bg-sunk text-ink', onway: 'bg-accent/15 text-accent', working: 'bg-violet/15 text-violet', done: 'bg-ok/15 text-ok', cancelled: 'bg-bad/10 text-bad' }
+export const JOB_TONE: Record<JobStatus, string> = { assigned: 'bg-brand/10 text-brand', onway: 'bg-warn/15 text-accent', working: 'bg-violet/12 text-violet', done: 'bg-ok/12 text-ok', cancelled: 'bg-bad/10 text-bad' }
 export const DEFAULT_RULES: Rules = { latesPerHalfDay: 3, latePenalty: 0, paidLeaves: 1, halfDayHours: 5, tripKm: 100, tripAmount: 500, weekOff: 0 }
 export const kmBetween = (a: number, b: number, c: number, d: number) => { const R = 6371, t = (x: number) => x * Math.PI / 180; const h = Math.sin(t(c - a) / 2) ** 2 + Math.cos(t(a)) * Math.cos(t(c)) * Math.sin(t(d - b) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)) }
 export const mapUrl = (lat?: number, lng?: number) => (lat != null && lng != null ? `https://maps.google.com/?q=${lat},${lng}` : '')
 export const monthKey = (d: Date | string) => dayKey(d).slice(0, 7)
 export const LOST_REASONS = ['Price too high', 'Bought from another shop', 'Plan postponed', 'Only asking price', 'No reply after many tries', 'Other']
 export const Q_LABEL: Record<QStatus, string> = { draft: 'Draft', sent: 'Sent', accepted: 'Accepted', rejected: 'Rejected' }
-export const Q_TONE: Record<QStatus, string> = { draft: 'bg-sunk text-muted', sent: 'bg-violet/15 text-violet', accepted: 'bg-ok/15 text-ok', rejected: 'bg-bad/10 text-bad' }
+export const Q_TONE: Record<QStatus, string> = { draft: 'bg-sunk text-muted', sent: 'bg-[#2563eb]/10 text-[#2563eb]', accepted: 'bg-ok/12 text-ok', rejected: 'bg-bad/10 text-bad' }
 export const ATT_LABEL: Record<Att['status'], string> = { present: 'Present', late: 'Late', half: 'Half day', absent: 'Absent', leave: 'Leave', holiday: 'Holiday' }
 export const ATT_TONE: Record<Att['status'], string> = { present: 'bg-ok text-white', late: 'bg-accent text-white', half: 'bg-warn text-white', absent: 'bg-bad text-white', leave: 'bg-violet text-white', holiday: 'bg-sunk text-muted' }
 export const ATT_SHORT: Record<Att['status'], string> = { present: 'P', late: 'L', half: 'H', absent: 'A', leave: 'LV', holiday: '–' }

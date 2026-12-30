@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { CheckCircle2, Printer, Settings2 } from 'lucide-react'
+import { CheckCircle2, HandCoins, MinusCircle, Printer, Settings2, Truck, Wallet } from 'lucide-react'
 import { useStore } from '../store'
-import { Field, Header, Modal, toast } from '../components/ui'
+import { Field, Header, Modal, Stat, toast } from '../components/ui'
 import { ATT_LABEL, DEFAULT_RULES, ROLE_LABEL, fmtDateY, monthKey, rupee, salaryFor, type Payroll, type Rules, type Staff } from '../lib'
 
 const money = (n: number) => rupee(Math.round(n))
@@ -24,6 +24,12 @@ export default function Salary() {
   return (
     <div className="mx-auto max-w-5xl">
       <Header title="Salary" sub="Worked out from attendance, late marks, leave and trips. Check it, then mark it paid." actions={<button className="btn-light" onClick={() => setRules(true)}><Settings2 size={16} /> Salary rules</button>} />
+      <div className="rise mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat icon={Wallet} label="Total payroll" value={total} format={(n) => rupee(n)} tone="brand" hint={mLabel(month)} />
+        <Stat icon={HandCoins} label="Advances" value={rows.reduce((a, x) => a + x.r.advance, 0)} format={(n) => rupee(n)} tone="violet" />
+        <Stat icon={MinusCircle} label="Deductions" value={Math.round(rows.reduce((a, x) => a + x.r.absentCut + x.r.halfCut + x.r.lateCut + x.r.leaveCut + x.r.deduction, 0))} format={(n) => rupee(n)} tone="bad" hint="Absent, late, half day, other" />
+        <Stat icon={Truck} label="Trip allowances" value={rows.reduce((a, x) => a + x.r.tripPay, 0)} format={(n) => rupee(n)} tone="ok" />
+      </div>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <select className="input w-auto" value={month} onChange={(e) => setMonth(e.target.value)} aria-label="Month">{months.map((m) => <option key={m} value={m}>{mLabel(m)}</option>)}</select>
         <span className="ml-auto text-sm">Total for {mLabel(month)}: <b className="num text-lg">{money(total)}</b></span>

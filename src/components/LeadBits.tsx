@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { AlarmClock, ChevronRight, MessageCircle, Phone, MessagesSquare, Store, PhoneOff, CheckCircle2, Star, Trophy, ThumbsDown, FileText } from 'lucide-react'
+import { AlarmClock, ChevronRight, MessageCircle, Phone, MessagesSquare, Store, PhoneOff, CheckCircle2, Star, Trophy, ThumbsDown, FileText, ClipboardCheck } from 'lucide-react'
 import { Field, Modal, SourceIcon, StatusPill, toast } from './ui'
 import { useStore } from '../store'
 import { go } from '../router'
@@ -72,7 +72,8 @@ export function LeadCard({ lead, a, extra }: { lead: Lead; a: ReturnType<typeof 
   const note = lastNote(lead)
   const lastMsg = lead.msgs[lead.msgs.length - 1]
   return (
-    <div className={`card p-3.5 ${late || w ? 'border-bad/50 bg-bad/[0.03]' : ''}`}>
+    <div className={`card relative overflow-hidden p-4 transition hover:shadow-lift ${late || w ? 'border-bad/25' : ''}`}>
+      {(late || w) && <span className="absolute inset-y-0 left-0 w-1 bg-bad" />}
       <button onClick={() => go('lead-' + lead.id)} className="flex w-full items-start gap-3 text-left">
         <SourceIcon source={lead.source} size={14} />
         <div className="min-w-0 flex-1">
@@ -87,10 +88,10 @@ export function LeadCard({ lead, a, extra }: { lead: Lead; a: ReturnType<typeof 
         </div>
         <ChevronRight size={18} className="mt-1 shrink-0 text-muted" />
       </button>
-      <div className="mt-3 flex gap-2">
-        <button onClick={() => go('inbox-' + lead.id)} className="btn-wa flex-1 sm:flex-none"><MessageCircle size={16} /> {w ? 'Reply' : 'Chat'}</button>
-        <a href={telLink(lead.phone)} className="btn-light px-3" aria-label={`Call ${lead.name}`}><Phone size={16} /></a>
-        <button onClick={() => a.update(lead)} className="btn-light flex-1 sm:flex-none">Update</button>
+      <div className="mt-3.5 grid grid-cols-3 gap-2 sm:flex">
+        <a href={telLink(lead.phone)} className="btn-call" aria-label={`Call ${lead.name}`}><Phone size={16} /> Call</a>
+        <button onClick={() => go('inbox-' + lead.id)} className="btn-wa"><MessageCircle size={16} /> {w ? 'Reply' : 'WhatsApp'}</button>
+        <button onClick={() => a.update(lead)} className="btn-light"><ClipboardCheck size={16} /> Update</button>
       </div>
     </div>
   )

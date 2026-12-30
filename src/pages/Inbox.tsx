@@ -32,7 +32,7 @@ export default function Inbox({ id }: { id?: string }) {
   const waitingCount = base.filter((l) => waiting(l)).length
 
   return (
-    <div className="-m-3 flex h-[calc(100vh-57px)] sm:-m-6">
+    <div className="flex h-full">
       {/* list */}
       <div className={`w-full shrink-0 flex-col border-r border-line bg-card md:flex md:w-[340px] ${cur ? 'hidden' : 'flex'}`}>
         <div className="border-b border-line p-3">
@@ -73,7 +73,7 @@ export default function Inbox({ id }: { id?: string }) {
               <div className="min-w-0"><div className="truncate font-bold">{cur.name}{cur.business ? ' · ' + cur.business : ''}</div><div className="flex items-center gap-2 text-xs text-muted">{fmtPhone(cur.phone)} <StatusPill status={cur.status} /></div></div>
             </button>
             <a href={telLink(cur.phone)} className="btn-light px-3" aria-label="Call"><Phone size={16} /></a>
-            <button className="btn-light hidden sm:inline-flex" onClick={() => go('quote-new-' + cur.id)}><FileText size={16} /> Quotation</button>
+            <button className="btn-light px-3 sm:px-4" onClick={() => go('quote-new-' + cur.id)} aria-label="Make quotation"><FileText size={16} /> <span className="hidden sm:inline">Quotation</span></button>
             <button className="btn-primary" onClick={() => a.update(cur)} aria-label="Update"><ClipboardCheck size={16} /> <span className="hidden sm:inline">Update</span></button>
           </div>
           {cur.ad && <div className="flex items-center gap-2 bg-accent/10 px-4 py-1.5 text-xs font-semibold text-accent"><Megaphone size={14} /> From ad: {cur.ad}</div>}
@@ -83,7 +83,7 @@ export default function Inbox({ id }: { id?: string }) {
               const qq = m.file ? quotes.find((x) => x.id === m.file) : undefined
               return (
                 <div key={m.id} className={`flex ${m.from === 'us' ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[80%] rounded-lg px-3 py-1.5 text-sm shadow-sm ${m.from === 'us' ? 'bg-[#d9fdd3] text-[#111b21]' : 'bg-white text-[#111b21]'}`}>
+                  <div className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-[14px] shadow-[0_1px_1px_rgba(0,0,0,.06)] ${m.from === 'us' ? 'rounded-br-md bg-[#d9fdd3] text-[#111b21]' : 'rounded-bl-md bg-white text-[#111b21]'}`}>
                     {m.media ? <><WaMedia id={m.media} mime={m.mime} label={m.text} />{!/^(📷 Photo|🎤 Voice message|🎬 Video|Sticker)$/.test(m.text) && !m.text.startsWith('📄') ? <div className="mt-1">{m.text}</div> : null}</> : qq ? <button onClick={() => setView(qq)} className="flex items-center gap-2 font-semibold"><FileText size={16} className="text-bad" />{m.text}</button> : m.text}
                     <div className="mt-0.5 text-right text-[10px] text-[#667781]">{m.from === 'us' && m.by ? name(m.by) + ' · ' : ''}{fmtWhen(m.at)}{m.from === 'us' && m.status ? <span className={m.status === 'read' ? 'text-[#53bdeb]' : ''}> {m.status === 'failed' ? '⚠ not delivered' : m.status === 'sent' ? '✓' : '✓✓'}</span> : null}</div>
                   </div>

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CalendarPlus, Check, MapPin, X } from 'lucide-react'
+import { CalendarPlus, Check, MapPin, X, UserCheck, Clock, UserX, CalendarOff } from 'lucide-react'
 import { useStore } from '../store'
 import { Avatar, Empty, Field, Header, Modal, Stat, toast } from '../components/ui'
 import CheckIn from '../components/CheckIn'
@@ -36,11 +36,11 @@ function ManagerView() {
   return (
     <div>
       <Header title="Attendance & leave" sub={`${people.length} staff · office time ${settings.startTime} · late after ${settings.lateAfter}`} />
-      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Checked in today" value={`${inNow}/${people.length}`} tone="ok" />
-        <Stat label="Late today" value={lateNow} tone={lateNow ? 'accent' : 'ok'} />
-        <Stat label="Not checked in" value={people.length - inNow - tAtt.filter((x) => x.a?.status === 'leave').length} tone={people.length - inNow ? 'bad' : 'ok'} />
-        <Stat label="Leave requests" value={pend.length} tone={pend.length ? 'accent' : 'ok'} hint="Waiting for you" />
+      <div className="rise mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat icon={UserCheck} label="Checked in today" value={`${inNow}/${people.length}`} tone="ok" />
+        <Stat icon={Clock} label="Late today" value={lateNow} tone={lateNow ? 'accent' : 'ok'} />
+        <Stat icon={UserX} label="Not checked in" value={people.length - inNow - tAtt.filter((x) => x.a?.status === 'leave').length} tone={people.length - inNow ? 'bad' : 'ok'} />
+        <Stat icon={CalendarOff} label="Leave requests" value={pend.length} tone={pend.length ? 'accent' : 'ok'} hint="Waiting for you" />
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[1fr_340px]">

@@ -1,35 +1,40 @@
-/* VOICE: a busy machinery showroom counter — quick, practical, no clutter. Staff should see who is waiting on WhatsApp at a glance.
-   IDEA: the shop's order book — every chat, quotation and attendance mark written down in one place.
-   COLOUR: stainless-steel blue dominant, warm oven-flame orange accent, WhatsApp green for chats; red only for late. Light theme only.
-   TYPE: Bricolage Grotesque for titles and numbers, Manrope for everything else. */
+/* SR Kitchen CRM design system – SR navy + SR red on clean white. Inter. Light theme only.
+   Navy for navigation and main actions, red only for SR accents and alerts. 8px spacing, 12–16px radius, soft shadows. */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --bg: 246 245 241; --card: 255 255 255; --sunk: 237 236 230; --ink: 22 27 29; --muted: 95 104 106; --line: 223 221 213;
-  --brand: 44 60 82; --accent: 224 100 30; --ok: 22 140 84; --warn: 214 145 10; --warn-ink: 150 95 0; --bad: 208 44 52; --violet: 104 76 214;
+  --bg: 247 248 250; --card: 255 255 255; --sunk: 241 243 247; --ink: 23 32 51; --muted: 120 131 151; --line: 232 236 242;
+  --brand: 20 44 79; --navy: 13 27 46; --sr: 229 57 53; --accent: 217 119 6; --ok: 22 163 106; --warn: 245 158 11; --warn-ink: 180 100 0; --bad: 220 53 69; --violet: 109 76 214;
   --wa: 37 211 102; --fb: 24 119 242;
   color-scheme: light;
 }
 * { box-sizing: border-box; min-width: 0; }
 html, body, #root { height: 100%; }
-body { @apply bg-bg text-ink antialiased; font-size: 15px; overflow-x: clip; }
+body { @apply bg-bg text-ink antialiased; font-size: 15px; overflow-x: clip; font-feature-settings: 'cv11', 'ss01'; }
+h1, h2, h3 { letter-spacing: -0.01em; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 @layer components {
-.input { @apply w-full rounded-lg border border-line bg-card px-3 py-2 text-[16px] text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/25 disabled:opacity-60 sm:text-sm; }
-.label { @apply mb-1 block text-xs font-semibold text-muted; }
-.btn { @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg px-3.5 text-sm font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50; }
-.btn-primary { @apply btn bg-brand text-white hover:brightness-110; }
-.btn-accent { @apply btn bg-accent text-white hover:brightness-105; }
-.btn-light { @apply btn border border-line bg-card text-ink hover:bg-sunk; }
-.btn-wa { @apply btn bg-wa text-[#06331a] hover:brightness-105; }
-.btn-call { @apply btn bg-brand text-white hover:brightness-110; }
-.chip { @apply inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-line bg-card px-3 text-sm font-semibold text-muted hover:text-ink; }
+.input { @apply w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-[16px] text-ink shadow-[0_1px_1px_rgba(16,24,40,.03)] outline-none transition placeholder:text-muted/70 hover:border-[#d5dbe5] focus:border-brand focus:ring-4 focus:ring-brand/10 disabled:bg-sunk disabled:opacity-70 sm:text-sm; }
+select.input { @apply appearance-none bg-no-repeat pr-9; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23788397' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-position: right .7rem center; }
+.label { @apply mb-1.5 block text-xs font-semibold text-[#4a5568]; }
+.btn { @apply inline-flex min-h-[42px] select-none items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition duration-150 active:scale-[.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:pointer-events-none disabled:opacity-50; }
+.btn-primary { @apply btn bg-brand text-white shadow-soft hover:bg-[#1b3a66]; }
+.btn-accent { @apply btn bg-sr text-white shadow-soft hover:bg-[#d32f2f]; }
+.btn-light { @apply btn border border-line bg-card text-ink shadow-soft hover:border-[#d5dbe5] hover:bg-sunk; }
+.btn-wa { @apply btn bg-[#25D366] text-[#053d1c] shadow-soft hover:bg-[#21c25d]; }
+.btn-call { @apply btn bg-brand text-white shadow-soft hover:bg-[#1b3a66]; }
+.chip { @apply inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-line bg-card px-3.5 text-sm font-medium text-muted transition hover:border-[#d5dbe5] hover:text-ink; }
 .chip-on { @apply border-brand bg-brand text-white hover:text-white; }
-.card { @apply rounded-xl border border-line bg-card; }
-.th { @apply px-3 py-2 text-left text-xs font-semibold text-muted; }
-.td { @apply px-3 py-2.5 text-sm; }
+.card { @apply rounded-2xl border border-line bg-card shadow-soft; }
+.th { @apply px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-muted; }
+.td { @apply px-3 py-3 text-sm; }
 .num { @apply font-num tabular-nums; }
+.pill { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+.rise > * { @apply animate-rise; }
+.rise > *:nth-child(2) { animation-delay: 40ms } .rise > *:nth-child(3) { animation-delay: 80ms } .rise > *:nth-child(4) { animation-delay: 120ms }
+.rise > *:nth-child(5) { animation-delay: 160ms } .rise > *:nth-child(6) { animation-delay: 200ms } .rise > *:nth-child(n+7) { animation-delay: 240ms }
+.scroll-thin { scrollbar-width: thin; scrollbar-color: rgba(120,131,151,.35) transparent; }
 }

@@ -4,6 +4,7 @@ import { useStore } from '../store'
 import { Avatar, StatusPill, SourceIcon } from '../components/ui'
 import { useLeadActions } from '../components/LeadBits'
 import { WaMedia } from '../components/media'
+import { VoiceButton } from '../components/Voice'
 import QuoteView from '../components/QuoteView'
 import { go } from '../router'
 import { ago, fmtPhone, fmtTime, fmtWhen, isOverdue, isOpen, telLink, waiting, type Quote, isBoss } from '../lib'
@@ -12,7 +13,7 @@ const QUICK = ['Hi! Thank you for contacting us 🙏 Which machine are you looki
 
 /** Shared WhatsApp inbox: every chat from the Click-to-WhatsApp ads. */
 export default function Inbox({ id }: { id?: string }) {
-  const { leads, me, name, sendMsg, markRead, meId, quotes, settings } = useStore()
+  const { leads, me, name, sendMsg, sendVoice, markRead, meId, quotes, settings } = useStore()
   const a = useLeadActions()
   const [q, setQ] = useState('')
   const [tab, setTab] = useState<'all' | 'waiting' | 'mine'>('all')
@@ -95,10 +96,12 @@ export default function Inbox({ id }: { id?: string }) {
           </div>
           <div className="border-t border-line bg-card p-2 pb-[max(8px,env(safe-area-inset-bottom))]">
             <div className={`scroll-thin mb-2 gap-1.5 overflow-x-auto ${quick ? 'flex' : 'hidden sm:flex'}`}>{QUICK.map((t) => <button key={t} className="chip shrink-0 text-xs" onClick={() => send(t)}>{t.length > 34 ? t.slice(0, 32) + '…' : t}</button>)}</div>
-            <div className="flex gap-2">
+            <div className="relative flex gap-2">
               <button type="button" className={`btn-light px-3 sm:hidden ${quick ? 'border-brand text-brand' : ''}`} onClick={() => setQuick(!quick)} aria-label="Quick replies"><Zap size={16} /></button>
               <input className="input" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="Type a reply…" aria-label="Reply" />
-              <button className="btn-wa px-4" onClick={() => send()} disabled={!text.trim() || sending} aria-label="Send"><Send size={16} /></button>
+              {text.trim()
+                ? <button className="btn-wa px-4" onClick={() => send()} disabled={sending} aria-label="Send"><Send size={16} /></button>
+                : <VoiceButton key={cur.id} disabled={sending} onBusy={() => {}} onSend={(b, secs) => sendVoice(cur.id, b, secs)} />}
             </div>
             <p className="mt-1 hidden text-[11px] text-muted sm:block">Replies go from the business number {fmtPhone(settings.waNumber)}. WhatsApp allows free replies within 24 hours of the customer's last message.</p>
           </div>

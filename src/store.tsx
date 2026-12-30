@@ -202,8 +202,14 @@ function useStoreValue() {
   const findByPhone = (p: string) => ref.current.leads.find((l) => l.phone === cleanPhone(p))
 
   /** Sends a WhatsApp message from the business number. */
-  const sendMsg = async (id: string, text: string, _by: string, file?: string): Promise<boolean> => {
-    const { data: out, error } = await sb.functions.invoke('wa-send', { body: { leadId: id, text, ref: file } })
+  const sendVoice = async (id: string, blob: Blob, secs: number): Promise<boolean> => {
+    const buf = new Uint8Array(await blob.arrayBuffer()); let bin = ''
+    for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
+    return post(id, { audio: btoa(bin), secs })
+  }
+  const sendMsg = async (id: string, text: string, _by: string, file?: string): Promise<boolean> => post(id, { text, ref: file })
+  const post = async (id: string, extra: Record<string, unknown>): Promise<boolean> => {
+    const { data: out, error } = await sb.functions.invoke('wa-send', { body: { leadId: id, ...extra } })
     if (error) {
       let msg = errText(error)
       try { const j = await (error as { context?: Response }).context?.json(); if (j?.error) msg = j.error } catch { /* ignore */ }
@@ -361,7 +367,7 @@ function useStoreValue() {
 
   return {
     data, ...data, me, meId, myRole, loggedIn, ready, loading, online, name, signIn, signOut, reload: loadAll,
-    addLeads, findByPhone, sendMsg, markRead, update, addNote, editLead, assign,
+    addLeads, findByPhone, sendMsg, sendVoice, markRead, update, addNote, editLead, assign,
     saveQuote, setQuoteStatus, setOrder, checkIn, checkOut, setAtt, requestLeave, decideLeave,
     saveJob, nextJobNo, saveAsset, removeAsset, saveSalary, savePayroll, upload, fileUrl,
     saveSettings, saveProduct, removeProduct, addMember, updateMember, resetPassword, saveCustomer, importCustomers,

@@ -92,13 +92,13 @@ export default function Inbox({ id }: { id?: string }) {
             })}
             <div ref={end} />
           </div>
-          <div className="border-t border-line bg-card p-2">
-            <div className="mb-2 flex gap-1.5 overflow-x-auto">{QUICK.map((t) => <button key={t} className="chip shrink-0 text-xs" onClick={() => send(t)}>{t.length > 34 ? t.slice(0, 32) + '…' : t}</button>)}</div>
+          <div className="border-t border-line bg-card p-2 pb-[max(8px,env(safe-area-inset-bottom))]">
+            <div className="scroll-thin mb-2 flex gap-1.5 overflow-x-auto">{QUICK.map((t) => <button key={t} className="chip shrink-0 text-xs" onClick={() => send(t)}>{t.length > 34 ? t.slice(0, 32) + '…' : t}</button>)}</div>
             <div className="flex gap-2">
               <input className="input" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="Type a reply…" aria-label="Reply" />
               <button className="btn-wa px-4" onClick={() => send()} disabled={!text.trim() || sending} aria-label="Send"><Send size={16} /></button>
             </div>
-            <p className="mt-1 text-[11px] text-muted">Replies go from the business number {fmtPhone(settings.waNumber)}. WhatsApp allows free replies within 24 hours of the customer's last message.</p>
+            <p className="mt-1 hidden text-[11px] text-muted sm:block">Replies go from the business number {fmtPhone(settings.waNumber)}. WhatsApp allows free replies within 24 hours of the customer's last message.</p>
           </div>
         </div>
       ) : (

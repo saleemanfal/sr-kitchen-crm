@@ -116,7 +116,7 @@ export default function App() {
   }
 
   return (
-    <div className="flex h-full">
+    <div className="flex h-[100dvh] overflow-hidden">
       <aside className={`hidden shrink-0 transition-[width] duration-200 lg:block ${slim ? 'w-[76px]' : 'w-64'}`}>{side(false)}</aside>
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden" onClick={() => setOpen(false)}>
@@ -162,7 +162,7 @@ export default function App() {
             </>)}
           </div>
         </header>
-        <main id="main" className={full ? `flex-1 overflow-hidden ${chatOpen ? '' : 'pb-[60px]'} lg:pb-0` : 'scroll-thin flex-1 overflow-y-auto px-3 pb-24 pt-4 sm:px-6 sm:pt-6 lg:pb-8'}>
+        <main id="main" className={full ? `flex-1 overflow-hidden ${chatOpen ? '' : 'pb-[60px]'} lg:pb-0` : 'scroll-thin flex-1 overflow-y-auto overflow-x-hidden px-3 pb-24 pt-4 sm:px-6 sm:pt-6 lg:pb-8'}>
           {pushOff && !full && base !== 'notify' && <button onClick={() => go('notify')} className="mb-4 flex w-full animate-rise items-center gap-2.5 rounded-2xl border border-brand/15 bg-brand/[.06] px-4 py-3 text-left text-sm font-medium text-brand"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-brand text-white"><BellRing size={16} /></span><span className="flex-1">Turn on phone notifications so you never miss a message or job</span><span className="font-semibold underline">Turn on</span></button>}
           {full ? page : <div key={base} className="animate-rise">{page}</div>}
         </main>

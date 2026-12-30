@@ -38,11 +38,11 @@ export default function SettingsPage() {
 
       <section className="card p-4">
         <h2 className="font-num text-lg font-bold">Attendance</h2>
-        <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl bg-sunk/60 p-3">
-          <MapPin className="text-brand" />
-          <div className="flex-1 text-sm">{settings.shopLat != null ? <>Shop location saved · <a className="font-semibold text-brand underline" href={mapUrl(settings.shopLat, settings.shopLng)} target="_blank" rel="noreferrer">see on map</a></> : <b className="text-bad">Shop location not set – nobody can check in until it is set.</b>}
+        <div className="mt-3 flex flex-col gap-3 rounded-2xl bg-sunk/60 p-4 sm:flex-row sm:items-center">
+          <MapPin className="hidden shrink-0 text-brand sm:block" />
+          <div className="min-w-0 flex-1 text-sm">{settings.shopLat != null ? <>Shop location saved · <a className="font-semibold text-brand underline" href={mapUrl(settings.shopLat, settings.shopLng)} target="_blank" rel="noreferrer">see on map</a></> : <b className="text-bad">Shop location not set – nobody can check in until it is set.</b>}
             <div className="text-xs text-muted">Stand inside the shop and tap the button. Staff can check in only within {settings.radius || 150} m of this point.</div></div>
-          <button className="btn-primary" disabled={locBusy} onClick={setShop}>{locBusy ? <RefreshCw size={16} className="animate-spin" /> : <MapPin size={16} />} Set shop location here</button>
+          <button className="btn-primary w-full sm:w-auto" disabled={locBusy} onClick={setShop}>{locBusy ? <RefreshCw size={16} className="animate-spin" /> : <MapPin size={16} />} Set shop location here</button>
         </div>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           <Field label="Office starts"><input type="time" className="input" value={s.startTime} onChange={set('startTime')} /></Field>

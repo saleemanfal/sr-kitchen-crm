@@ -107,20 +107,27 @@ export function SignaturePad({ onChange }: { onChange: (b: Blob | null) => void 
 }
 
 const mediaCache = new Map<string, string>()
-/** A photo, voice note, video or file the customer sent on WhatsApp. */
-export function WaMedia({ id, mime, label }: { id: string; mime?: string; label: string }) {
+/** Load a WhatsApp file (kept by WhatsApp, not by us) as a local link, once per session. */
+export async function waBlobUrl(id: string) {
+  const hit = mediaCache.get(id); if (hit) return hit
+  const { waFile } = await import('../push')
+  const u = await waFile(id); mediaCache.set(id, u); return u
+}
+/** A photo, voice note, video, sticker or file sent on WhatsApp. */
+export function WaMedia({ id, mime, label, sticker }: { id: string; mime?: string; label: string; sticker?: boolean }) {
   const [url, setUrl] = useState(mediaCache.get(id) || '')
   const [err, setErr] = useState('')
   const [big, setBig] = useState(false)
   useEffect(() => {
     if (url) return
     let on = true
-    import('../push').then(({ waFile }) => waFile(id)).then((u) => { if (!on) return; mediaCache.set(id, u); setUrl(u) }).catch((e) => on && setErr((e as Error).message))
+    waBlobUrl(id).then((u) => { if (on) setUrl(u) }).catch((e) => on && setErr((e as Error).message))
     return () => { on = false }
   }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
   const kind = (mime || '').split('/')[0]
   if (err) return <div className="text-xs text-[#667781]">{label} · {err}</div>
   if (!url) return <div className="h-32 w-48 animate-pulse rounded-md bg-black/5" aria-label="Loading file" />
+  if (sticker) return <img src={url} alt="Sticker" className="h-32 w-32 object-contain" />
   if (kind === 'image') return (<>
     <button onClick={() => setBig(true)} className="block"><img src={url} alt={label} className="max-h-64 max-w-full rounded-md" /></button>
     {big && <div className="fixed inset-0 z-50 grid place-items-center bg-black/85 p-4" onClick={() => setBig(false)}><img src={url} alt={label} className="max-h-full max-w-full" /><button className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-white/90" aria-label="Close"><X size={18} /></button></div>}

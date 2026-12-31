@@ -207,9 +207,19 @@ function useStoreValue() {
     for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
     return post(id, { audio: btoa(bin), secs })
   }
-  const sendMsg = async (id: string, text: string, _by: string, file?: string): Promise<boolean> => post(id, { text, ref: file })
-  const post = async (id: string, extra: Record<string, unknown>): Promise<boolean> => {
-    const { data: out, error } = await sb.functions.invoke('wa-send', { body: { leadId: id, ...extra } })
+  const sendMsg = async (id: string, text: string, _by: string, file?: string, replyTo?: string): Promise<boolean> => post(id, { text, ref: file, replyTo })
+  /** Anything else WhatsApp can carry: a reaction, a location or a contact card. */
+  const sendExtra = (id: string, extra: Record<string, unknown>) => post(id, extra)
+  const sendFile = (id: string, file: Blob, kind: string, filename: string, caption: string, replyTo?: string) => {
+    const fd = new FormData()
+    fd.append('leadId', id); fd.append('kind', kind); fd.append('filename', filename); fd.append('caption', caption)
+    if (replyTo) fd.append('replyTo', replyTo)
+    fd.append('file', file, filename)
+    return post(id, fd)
+  }
+  const post = async (id: string, extra: Record<string, unknown> | FormData): Promise<boolean> => {
+    const body = extra instanceof FormData ? extra : { leadId: id, ...extra }
+    const { data: out, error } = await sb.functions.invoke('wa-send', { body })
     if (error) {
       let msg = errText(error)
       try { const j = await (error as { context?: Response }).context?.json(); if (j?.error) msg = j.error } catch { /* ignore */ }
@@ -367,7 +377,7 @@ function useStoreValue() {
 
   return {
     data, ...data, me, meId, myRole, loggedIn, ready, loading, online, name, signIn, signOut, reload: loadAll,
-    addLeads, findByPhone, sendMsg, sendVoice, markRead, update, addNote, editLead, assign,
+    addLeads, findByPhone, sendMsg, sendVoice, sendFile, sendExtra, markRead, update, addNote, editLead, assign,
     saveQuote, setQuoteStatus, setOrder, checkIn, checkOut, setAtt, requestLeave, decideLeave,
     saveJob, nextJobNo, saveAsset, removeAsset, saveSalary, savePayroll, upload, fileUrl,
     saveSettings, saveProduct, removeProduct, addMember, updateMember, resetPassword, saveCustomer, importCustomers,

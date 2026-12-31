@@ -28,7 +28,14 @@ export interface Asset { id: string; customerId?: string; name: string; phone: s
 export interface Payroll { id: string; staffId: string; month: string; advance: number; bonus: number; deduction: number; note?: string; paidAt?: string; paidAmount?: number }
 export interface Rules { startDate?: string; latesPerHalfDay: number; latePenalty: number; paidLeaves: number; halfDayHours: number; tripKm: number; tripAmount: number; weekOff: number }
 export interface Product { id: string; name: string; category: string; price: number; gst: number; hsn: string; spec: string; warrantyMonths?: number }
-export interface Msg { id: string; at: string; from: 'them' | 'us'; text: string; by?: string; file?: string; status?: string; media?: string; mime?: string; secs?: number }
+export type MsgKind = 'image' | 'video' | 'audio' | 'document' | 'sticker' | 'location' | 'contacts' | 'reaction'
+export interface Msg {
+  id: string; at: string; from: 'them' | 'us'; text: string; by?: string; file?: string; status?: string
+  wamid?: string; kind?: MsgKind; media?: string; mime?: string; secs?: number; filename?: string
+  loc?: { lat: number; lng: number; name?: string; address?: string }
+  contacts?: { name: string; phones: string[] }[]
+  replyTo?: string; react?: string; target?: string
+}
 export interface Activity { id: string; at: string; by: string; type: ActType; channel?: Channel; status?: Status; text?: string; nextAt?: string }
 export interface Lead {
   id: string; name: string; phone: string; place?: string; business?: string
@@ -136,7 +143,7 @@ export const isOpen = (l: Lead) => OPEN.includes(l.status)
 export const isOverdue = (l: Lead) => isOpen(l) && !!l.nextAt && new Date(l.nextAt).getTime() < Date.now()
 export const isDueToday = (l: Lead) => isOpen(l) && !!l.nextAt && !isOverdue(l) && new Date(l.nextAt) <= endOfDay()
 /** customer wrote last and nobody has replied */
-export const waiting = (l: Lead) => { const m = l.msgs[l.msgs.length - 1]; return m && m.from === 'them' && isOpen(l) ? m : null }
+export const waiting = (l: Lead) => { const m = [...l.msgs].reverse().find((x) => x.kind !== 'reaction'); return m && m.from === 'them' && isOpen(l) ? m : null }
 export const lastNote = (l: Lead) => l.activities.slice().reverse().find((a) => a.text && (a.type === 'update' || a.type === 'note'))?.text
 
 // ---------- Quotes ----------

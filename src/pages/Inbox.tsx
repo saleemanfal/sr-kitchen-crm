@@ -4,16 +4,16 @@ import { useStore } from '../store'
 import { Avatar, StatusPill, SourceIcon } from '../components/ui'
 import { useLeadActions } from '../components/LeadBits'
 import { VoiceButton } from '../components/Voice'
-import { AttachButton, ContactSheet, EmojiButton, FileSheet, LocationSheet, MsgActions, MsgBody, Quote, preview, type Picked } from '../components/Chat'
+import { AttachButton, ContactSheet, EmojiButton, FileSheet, LocationSheet, MsgActions, MsgBody, Quote, TemplateSheet, preview, type Picked } from '../components/Chat'
 import QuoteView from '../components/QuoteView'
 import { go } from '../router'
-import { ago, fmtPhone, fmtTime, fmtWhen, isOverdue, isOpen, telLink, waiting, type Quote as QuoteT, type Msg, isBoss, ROLE_LABEL } from '../lib'
+import { ago, fmtPhone, fmtTime, fmtWhen, isOverdue, isOpen, telLink, waiting, type Quote as QuoteT, type Msg, isBoss, ROLE_LABEL, replyWindowOpen } from '../lib'
 
 const QUICK = ['Hi! Thank you for contacting us 🙏 Which machine are you looking for?', 'Can you share your shop location and size?', 'Our showroom: Kuttooli Road, Kizhuparamba, Malappuram. You are welcome to visit.', 'Sending the quotation now.']
 
 /** Shared WhatsApp inbox: every chat from the Click-to-WhatsApp ads. */
 export default function Inbox({ id }: { id?: string }) {
-  const { leads, me, name, sendMsg, sendVoice, sendFile, sendExtra, markRead, meId, quotes, settings, staff } = useStore()
+  const { leads, me, name, sendMsg, sendVoice, sendFile, sendExtra, loadTemplates, markRead, meId, quotes, settings, staff } = useStore()
   const a = useLeadActions()
   const [q, setQ] = useState('')
   const [tab, setTab] = useState<'all' | 'waiting' | 'mine'>('all')
@@ -33,7 +33,7 @@ export default function Inbox({ id }: { id?: string }) {
   const [reply, setReply] = useState<Msg | null>(null)
   const [sel, setSel] = useState<Msg | null>(null)
   const [picked, setPicked] = useState<Picked | null>(null)
-  const [sheet, setSheet] = useState<'loc' | 'contact' | null>(null)
+  const [sheet, setSheet] = useState<'loc' | 'contact' | 'tpl' | null>(null)
   useEffect(() => { setReply(null); setSel(null) }, [cur?.id])
   const send = async (t = text) => { if (!t.trim() || !cur || sending) return; setSending(true); const ok = await sendMsg(cur.id, t.trim(), meId!, undefined, reply?.wamid); setSending(false); if (ok) { setText(''); setReply(null) } }
   // reactions are shown on the message they react to, not as separate bubbles
@@ -46,6 +46,15 @@ export default function Inbox({ id }: { id?: string }) {
   const sendPicked = async (caption: string) => { if (!cur || !picked) return; const ok = await sendFile(cur.id, picked.file, picked.kind, picked.name, caption, reply?.wamid); if (ok) { if (picked.url) URL.revokeObjectURL(picked.url); setPicked(null); setReply(null) } }
   const sendLoc = async (l: { lat: number; lng: number; name?: string; address?: string }) => { if (cur && await sendExtra(cur.id, { location: l, replyTo: reply?.wamid })) { setSheet(null); setReply(null) } }
   const sendContact = async (c: { name: string; phone: string; org?: string }) => { if (cur && await sendExtra(cur.id, { contact: c, replyTo: reply?.wamid })) { setSheet(null); setReply(null) } }
+  const open24 = cur ? replyWindowOpen(cur) : true
+  const tplGuess = (n: string, i: number) => {
+    if (!cur) return ''
+    if (i === 1) return cur.name
+    if (n.startsWith('sr_quote')) { const q = quotes.filter((x) => x.leadId === cur.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]; return q ? 'No. ' + q.no : '' }
+    if (n.startsWith('sr_followup') || n === 'sr_service_reminder') return cur.interest || ''
+    return ''
+  }
+  const sendTpl = async (t: { name: string; lang: string; params: string[]; text: string }) => { if (cur && await sendExtra(cur.id, { template: t })) setSheet(null) }
   const people = [{ name: settings.shop || 'Shop', phone: settings.phone, sub: 'Shop', org: settings.shop }, ...(settings.waNumber && settings.waNumber !== settings.phone ? [{ name: (settings.shop || 'Shop') + ' (WhatsApp)', phone: settings.waNumber, sub: 'Shop WhatsApp', org: settings.shop }] : []),
     ...staff.filter((x) => x.active && x.phone && x.role !== 'freelancer').map((x) => ({ name: x.name, phone: x.phone, sub: ROLE_LABEL[x.role], org: settings.shop }))].filter((x) => x.phone)
   const waitingCount = base.filter((l) => waiting(l)).length
@@ -117,6 +126,15 @@ export default function Inbox({ id }: { id?: string }) {
             })}
             <div ref={end} />
           </div>
+          {!open24 ? (
+          <div className="border-t border-line bg-card p-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+            <p className="mb-2 text-center text-xs text-muted">⏱ The customer hasn't messaged in 24 hours. WhatsApp won't deliver normal replies until they message again.</p>
+            <div className="flex gap-2">
+              <button className="btn-wa flex-1" onClick={() => setSheet('tpl')}><Send size={16} /> Send follow-up template</button>
+              <a href={telLink(cur.phone)} className="btn-light px-4" aria-label="Call"><Phone size={16} /></a>
+            </div>
+          </div>
+          ) : (
           <div className="border-t border-line bg-card p-2 pb-[max(8px,env(safe-area-inset-bottom))]">
             <div className={`scroll-thin mb-2 gap-1.5 overflow-x-auto ${quick ? 'flex' : 'hidden sm:flex'}`}>{QUICK.map((t) => <button key={t} className="chip shrink-0 text-xs" onClick={() => send(t)}>{t.length > 34 ? t.slice(0, 32) + '…' : t}</button>)}</div>
             {reply && <Quote m={reply} who={who(reply)} onClose={() => setReply(null)} />}
@@ -131,6 +149,7 @@ export default function Inbox({ id }: { id?: string }) {
             </div>
             <p className="mt-1 hidden text-[11px] text-muted sm:block">Replies go from the business number {fmtPhone(settings.waNumber)}. WhatsApp allows free replies within 24 hours of the customer's last message.</p>
           </div>
+          )}
         </div>
       ) : (
         <div className="hidden flex-1 place-items-center bg-[#efeae2] text-sm text-muted md:grid">Choose a chat on the left</div>
@@ -139,6 +158,7 @@ export default function Inbox({ id }: { id?: string }) {
       {view && <QuoteView q={view} onClose={() => setView(null)} />}
       {picked && <FileSheet p={picked} onCancel={() => { if (picked.url) URL.revokeObjectURL(picked.url); setPicked(null) }} onSend={sendPicked} />}
       {sheet === 'loc' && <LocationSheet shop={settings.shopLat != null && settings.shopLng != null ? { lat: settings.shopLat, lng: settings.shopLng, name: settings.shop, address: settings.address } : undefined} onCancel={() => setSheet(null)} onSend={sendLoc} />}
+      {sheet === 'tpl' && <TemplateSheet load={loadTemplates} guess={tplGuess} onCancel={() => setSheet(null)} onSend={sendTpl} />}
       {sheet === 'contact' && <ContactSheet people={people} onCancel={() => setSheet(null)} onSend={sendContact} />}
     </div>
   )

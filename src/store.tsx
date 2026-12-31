@@ -3,7 +3,7 @@ import type { Session } from '@supabase/supabase-js'
 import { sb, errText, loginEmail } from './supabase'
 import { toast } from './components/ui'
 import { PRODUCTS_FALLBACK, SETTINGS_FALLBACK } from './seed'
-import { cleanPhone, dayKey, isBoss, uid, type Activity, type Asset, type Att, type Channel, type Customer, type Data, type Job, type Lead, type Leave, type Msg, type Payroll, type Product, type Quote, type Role, type Settings, type Skill, type Source, type Staff, type Status } from './lib'
+import { cleanPhone, dayKey, isBoss, uid, type Activity, type Asset, type Att, type Channel, type Customer, type Data, type Job, type Lead, type Leave, type Msg, type Payroll, type Product, type Quote, type Role, type Settings, type Skill, type Source, type Staff, type Status, type WaTemplate } from './lib'
 
 export type UpdateInput = { channel: Channel; status: Status; note?: string; nextAt?: string; lostReason?: string }
 export type NewLead = { name: string; phone: string; place?: string; business?: string; interest?: string; source: Source; ad?: string; note?: string; assignedTo?: string; firstMsg?: string }
@@ -208,6 +208,12 @@ function useStoreValue() {
     return post(id, { audio: btoa(bin), secs })
   }
   const sendMsg = async (id: string, text: string, _by: string, file?: string, replyTo?: string): Promise<boolean> => post(id, { text, ref: file, replyTo })
+  /** WhatsApp templates the shop can send after the 24-hour window closes. */
+  const loadTemplates = async (): Promise<WaTemplate[]> => {
+    const { data, error } = await sb.functions.invoke('wa-templates', { body: { action: 'list' } })
+    if (error) { let m = errText(error); try { const j = await (error as { context?: Response }).context?.json(); if (j?.error) m = j.error } catch { /* */ } throw new Error(m) }
+    return (data as { templates: WaTemplate[] }).templates || []
+  }
   /** Anything else WhatsApp can carry: a reaction, a location or a contact card. */
   const sendExtra = (id: string, extra: Record<string, unknown>) => post(id, extra)
   const sendFile = (id: string, file: Blob, kind: string, filename: string, caption: string, replyTo?: string) => {
@@ -377,7 +383,7 @@ function useStoreValue() {
 
   return {
     data, ...data, me, meId, myRole, loggedIn, ready, loading, online, name, signIn, signOut, reload: loadAll,
-    addLeads, findByPhone, sendMsg, sendVoice, sendFile, sendExtra, markRead, update, addNote, editLead, assign,
+    addLeads, findByPhone, sendMsg, sendVoice, sendFile, sendExtra, loadTemplates, markRead, update, addNote, editLead, assign,
     saveQuote, setQuoteStatus, setOrder, checkIn, checkOut, setAtt, requestLeave, decideLeave,
     saveJob, nextJobNo, saveAsset, removeAsset, saveSalary, savePayroll, upload, fileUrl,
     saveSettings, saveProduct, removeProduct, addMember, updateMember, resetPassword, saveCustomer, importCustomers,

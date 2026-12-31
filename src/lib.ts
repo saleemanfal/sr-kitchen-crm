@@ -28,13 +28,16 @@ export interface Asset { id: string; customerId?: string; name: string; phone: s
 export interface Payroll { id: string; staffId: string; month: string; advance: number; bonus: number; deduction: number; note?: string; paidAt?: string; paidAmount?: number }
 export interface Rules { startDate?: string; latesPerHalfDay: number; latePenalty: number; paidLeaves: number; halfDayHours: number; tripKm: number; tripAmount: number; weekOff: number }
 export interface Product { id: string; name: string; category: string; price: number; gst: number; hsn: string; spec: string; warrantyMonths?: number }
+export interface WaTemplate { name: string; language: string; status: string; category: string; body: string }
+/** WhatsApp lets a business reply freely only within 24 hours of the customer's last message. */
+export const replyWindowOpen = (l: Lead) => { const m = [...l.msgs].reverse().find((x) => x.from === 'them' && x.kind !== 'reaction'); return !!m && Date.now() - new Date(m.at).getTime() < 24 * 3600e3 }
 export type MsgKind = 'image' | 'video' | 'audio' | 'document' | 'sticker' | 'location' | 'contacts' | 'reaction'
 export interface Msg {
   id: string; at: string; from: 'them' | 'us'; text: string; by?: string; file?: string; status?: string
   wamid?: string; kind?: MsgKind; media?: string; mime?: string; secs?: number; filename?: string
   loc?: { lat: number; lng: number; name?: string; address?: string }
   contacts?: { name: string; phones: string[] }[]
-  replyTo?: string; react?: string; target?: string
+  replyTo?: string; react?: string; target?: string; tpl?: string
 }
 export interface Activity { id: string; at: string; by: string; type: ActType; channel?: Channel; status?: Status; text?: string; nextAt?: string }
 export interface Lead {

@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Camera, Copy, Download, FileText, Image as ImageIcon, MapPin, Paperclip, Reply, Smile, User, X, ExternalLink, Phone, Navigation } from 'lucide-react'
 import { WaMedia, waBlobUrl } from './media'
 import { Modal, toast } from './ui'
@@ -225,6 +225,65 @@ export function ContactSheet({ people, onCancel, onSend }: { people: { name: str
           </button>
         ))}
       </div>
+    </Modal>
+  )
+}
+
+const TPL_INFO: Record<string, { title: string; hint: string }> = {
+  sr_followup: { title: 'Follow up on enquiry', hint: 'What they asked about' },
+  sr_followup_ml: { title: 'Follow up on enquiry (Malayalam)', hint: 'What they asked about' },
+  sr_quote_ready: { title: 'Quotation ready', hint: 'Quotation number' },
+  sr_quote_ready_ml: { title: 'Quotation ready (Malayalam)', hint: 'Quotation number' },
+  sr_order_update: { title: 'Order / delivery update', hint: 'The update, e.g. delivery tomorrow 11 AM' },
+  sr_service_reminder: { title: 'Service reminder', hint: 'Machine name' },
+}
+const STATUS_TXT: Record<string, string> = { PENDING: 'Waiting for WhatsApp approval', REJECTED: 'Rejected by WhatsApp', PAUSED: 'Paused by WhatsApp', DISABLED: 'Disabled by WhatsApp' }
+
+/** Pick an approved WhatsApp template, fill the blanks, send. Used after the 24-hour window. */
+export function TemplateSheet({ load, guess, onCancel, onSend }: {
+  load: () => Promise<import('../lib').WaTemplate[]>
+  guess: (name: string, i: number) => string
+  onCancel: () => void
+  onSend: (t: { name: string; lang: string; params: string[]; text: string }) => Promise<void>
+}) {
+  const [list, setList] = useState<import('../lib').WaTemplate[] | null>(null)
+  const [err, setErr] = useState('')
+  const [pick, setPick] = useState<import('../lib').WaTemplate | null>(null)
+  const [vals, setVals] = useState<string[]>([])
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { load().then(setList).catch((e) => setErr((e as Error).message)) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const slots = (b: string) => Array.from(new Set((b.match(/\{\{(\d+)\}\}/g) || []).map((x) => Number(x.replace(/\D/g, ''))))).sort((a, b) => a - b)
+  const choose = (t: import('../lib').WaTemplate) => { setPick(t); setVals(slots(t.body).map((n) => guess(t.name, n))) }
+  const filled = pick ? pick.body.replace(/\{\{(\d+)\}\}/g, (_, n) => vals[Number(n) - 1] || `[${n === '1' ? 'name' : 'blank'}]`) : ''
+  const ok = list?.filter((t) => t.status === 'APPROVED') || []
+  const waitingT = list?.filter((t) => t.status !== 'APPROVED') || []
+  return (
+    <Modal title={pick ? (TPL_INFO[pick.name]?.title || pick.name) : 'Send a WhatsApp template'} onClose={onCancel}>
+      {!pick ? <>
+        <p className="mb-3 text-sm text-muted">The customer hasn't messaged in the last 24 hours, so WhatsApp only allows approved templates. When they reply, you can chat normally again.</p>
+        {err && <p className="rounded-xl bg-bad/10 p-3 text-sm text-bad">{err}</p>}
+        {list === null && !err && <div className="h-24 animate-pulse rounded-xl bg-sunk" />}
+        <div className="space-y-2">
+          {ok.map((t) => (
+            <button key={t.name + t.language} onClick={() => choose(t)} className="card block w-full p-3 text-left hover:bg-sunk">
+              <b className="block">{TPL_INFO[t.name]?.title || t.name}</b>
+              <span className="line-clamp-2 text-xs text-muted">{t.body.replace(/\{\{1\}\}/g, '[name]').replace(/\{\{\d+\}\}/g, '[…]')}</span>
+            </button>
+          ))}
+        </div>
+        {list && !ok.length && <p className="rounded-xl bg-warn/10 p-3 text-sm">No template is approved yet. WhatsApp usually approves within a few hours. Meanwhile you can call the customer.</p>}
+        {waitingT.length > 0 && <div className="mt-3 space-y-1 text-xs text-muted">{waitingT.map((t) => <div key={t.name + t.language}>⏳ {TPL_INFO[t.name]?.title || t.name}: {STATUS_TXT[t.status] || t.status}</div>)}</div>}
+      </> : <>
+        {slots(pick.body).map((n, i) => (
+          <label key={n} className="mb-2 block"><span className="mb-1 block text-xs font-semibold text-muted">{n === 1 ? 'Customer name' : TPL_INFO[pick.name]?.hint || 'Fill in'}</span>
+            <input className="input" value={vals[i] || ''} onChange={(e) => setVals(vals.map((v, j) => (j === i ? e.target.value : v)))} /></label>
+        ))}
+        <div className="mt-3 rounded-2xl rounded-br-md bg-[#d9fdd3] p-3 text-sm text-[#111b21]">{filled}</div>
+        <div className="mt-4 flex justify-between gap-2">
+          <button className="btn-light" onClick={() => setPick(null)} disabled={busy}>Back</button>
+          <button className="btn-wa" disabled={busy || vals.some((v) => !v.trim())} onClick={async () => { setBusy(true); await onSend({ name: pick.name, lang: pick.language, params: vals.map((v) => v.trim()), text: filled }); setBusy(false) }}>{busy ? 'Sending…' : 'Send'}</button>
+        </div>
+      </>}
     </Modal>
   )
 }

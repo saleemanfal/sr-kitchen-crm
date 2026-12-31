@@ -24,6 +24,14 @@ export async function myPrefs(): Promise<Prefs | null> {
   return data ? { ...DEFAULT_PREFS, ...(data.prefs as Prefs) } : null
 }
 
+/** If this phone already allows notifications, make sure they go to whoever is signed in now. */
+export async function claimPush() {
+  if (!pushSupported() || Notification.permission !== 'granted') return
+  const s = await currentSub(); if (!s) return
+  const j = s.toJSON()
+  await sb.rpc('save_push_sub', { p_endpoint: s.endpoint, p_sub: { endpoint: j.endpoint, keys: j.keys }, p_prefs: null, p_device: device() })
+}
+
 /** Ask permission and register this phone. */
 export async function enablePush(staffId: string, prefs: Prefs = DEFAULT_PREFS) {
   if (!pushSupported()) throw new Error(isIOS() ? 'On iPhone, first add the CRM to the Home Screen (Share → Add to Home Screen), open it from there, then turn on notifications.' : 'This browser cannot show notifications. Use Chrome.')
@@ -35,7 +43,8 @@ export async function enablePush(staffId: string, prefs: Prefs = DEFAULT_PREFS) 
   let s = await reg.pushManager.getSubscription()
   if (!s) s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(data.publicKey) })
   const j = s.toJSON()
-  const { error: e2 } = await sb.from('push_subs').upsert({ endpoint: s.endpoint, staff_id: staffId, sub: { endpoint: j.endpoint, keys: j.keys }, prefs, device: device(), updated_at: new Date().toISOString() }, { onConflict: 'endpoint' })
+  void staffId // the server takes the staff from the signed-in login
+  const { error: e2 } = await sb.rpc('save_push_sub', { p_endpoint: s.endpoint, p_sub: { endpoint: j.endpoint, keys: j.keys }, p_prefs: prefs, p_device: device() })
   if (e2) throw new Error(e2.message)
 }
 

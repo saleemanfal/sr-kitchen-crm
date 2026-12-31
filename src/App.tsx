@@ -20,7 +20,7 @@ import Machines from './pages/Machines'
 import Salary from './pages/Salary'
 import Notify from './pages/Notify'
 import FlPay from './pages/FlPay'
-import { myPrefs, pushSupported } from './push'
+import { claimPush, myPrefs, pushSupported } from './push'
 import { ROLE_LABEL, ago, fmtWhen, isBoss, isOverdue, waiting, type Role } from './lib'
 
 const ALL: Role[] = ['owner', 'manager', 'sales', 'office', 'technician']
@@ -52,6 +52,7 @@ export default function App() {
   const toggleSlim = () => { setSlim(!slim); try { localStorage.setItem('srk-slim', slim ? '0' : '1') } catch { /* */ } }
   useEffect(() => { if (incoming) { const t = setTimeout(clearIncoming, 9000); return () => clearTimeout(t) } }, [incoming, clearIncoming])
   const [pushOff, setPushOff] = useState(false)
+  useEffect(() => { if (loggedIn) claimPush().catch(() => {}) }, [loggedIn, me?.id]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (loggedIn && pushSupported()) myPrefs().then((p) => setPushOff(!p)).catch(() => {}) }, [loggedIn, route])
   if (!ready || loading) return <div className="grid h-full place-items-center text-sm text-muted"><div className="flex flex-col items-center gap-3"><Logo size={48} />Loading…</div></div>
   if (!loggedIn) return <Login />

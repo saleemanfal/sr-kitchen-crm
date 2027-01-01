@@ -3,7 +3,7 @@ export type Role = 'owner' | 'manager' | 'sales' | 'technician' | 'office' | 'fr
 export const isField = (r?: Role) => r === 'technician' || r === 'freelancer'
 export const isBoss = (r?: Role) => r === 'owner' || r === 'manager'
 export type Status = 'new' | 'talking' | 'interested' | 'quote_sent' | 'won' | 'lost'
-export type Source = 'whatsapp' | 'whatsapp_ad' | 'facebook' | 'instagram' | 'website' | 'walkin' | 'referral' | 'excel' | 'manual'
+export type Source = 'whatsapp' | 'whatsapp_ad' | 'messenger' | 'facebook' | 'instagram' | 'website' | 'walkin' | 'referral' | 'excel' | 'manual'
 export type ActType = 'created' | 'assign' | 'chat' | 'call' | 'visit' | 'note' | 'update' | 'quote' | 'won' | 'payment' | 'edit'
 export type Channel = 'whatsapp' | 'call' | 'visit' | 'no_reply'
 
@@ -30,11 +30,15 @@ export interface Rules { startDate?: string; latesPerHalfDay: number; latePenalt
 export interface Product { id: string; name: string; category: string; price: number; gst: number; hsn: string; spec: string; warrantyMonths?: number }
 export interface WaTemplate { name: string; language: string; status: string; category: string; body: string }
 /** WhatsApp lets a business reply freely only within 24 hours of the customer's last message. */
-export const replyWindowOpen = (l: Lead) => { const m = [...l.msgs].reverse().find((x) => x.from === 'them' && x.kind !== 'reaction'); return !!m && Date.now() - new Date(m.at).getTime() < 24 * 3600e3 }
+/** WhatsApp: 24 hours after the customer's last message. Facebook / Instagram: 7 days (human agent replies). */
+export const replyWindowOpen = (l: Lead) => { const m = [...l.msgs].reverse().find((x) => x.from === 'them' && x.kind !== 'reaction'); return !!m && Date.now() - new Date(m.at).getTime() < (l.channel ? 7 * 24 : 24) * 3600e3 }
+export const CHAT_LABEL = { fb: 'Facebook Messenger', ig: 'Instagram' } as const
 export type MsgKind = 'image' | 'video' | 'audio' | 'document' | 'sticker' | 'location' | 'contacts' | 'reaction'
 export interface Msg {
   id: string; at: string; from: 'them' | 'us'; text: string; by?: string; file?: string; status?: string
   wamid?: string; kind?: MsgKind; media?: string; mime?: string; secs?: number; filename?: string
+  /** Facebook / Instagram files: kept in storage (path) or, if that failed, Facebook's own link (url) */
+  path?: string; url?: string
   loc?: { lat: number; lng: number; name?: string; address?: string }
   contacts?: { name: string; phones: string[] }[]
   replyTo?: string; react?: string; target?: string; tpl?: string
@@ -46,6 +50,8 @@ export interface Lead {
   status: Status; assignedTo: string; createdAt: string
   nextAt?: string; lastContactAt?: string; lostReason?: string
   activities: Activity[]; msgs: Msg[]; unread: number; customerId?: string; lastMsgAt?: string
+  /** set for Facebook Messenger / Instagram chats; socialId is the customer's id on that app */
+  channel?: 'fb' | 'ig'; socialId?: string
 }
 export interface QItem { productId: string; name: string; qty: number; price: number; gst: number; hsn: string }
 export type QStatus = 'draft' | 'sent' | 'accepted' | 'rejected'
@@ -81,7 +87,7 @@ export const STATUS_TONE: Record<Status, string> = {
 export const FLOW: Status[] = ['new', 'talking', 'interested', 'quote_sent', 'won']
 export const OPEN: Status[] = ['new', 'talking', 'interested', 'quote_sent']
 export const SOURCE_LABEL: Record<Source, string> = {
-  whatsapp: 'WhatsApp', whatsapp_ad: 'WhatsApp ad', facebook: 'Facebook ad form', instagram: 'Instagram', website: 'Website', walkin: 'Shop visit', referral: 'Referral', excel: 'Excel upload', manual: 'Added by staff',
+  whatsapp: 'WhatsApp', whatsapp_ad: 'WhatsApp ad', messenger: 'Facebook Messenger', facebook: 'Facebook ad form', instagram: 'Instagram', website: 'Website', walkin: 'Shop visit', referral: 'Referral', excel: 'Excel upload', manual: 'Added by staff',
 }
 export const CHANNEL_LABEL: Record<Channel, string> = { whatsapp: 'Chatted on WhatsApp', call: 'Phone call', visit: 'Visited shop / site', no_reply: 'No reply from customer' }
 export const ROLE_LABEL: Record<Role, string> = { owner: 'Owner', manager: 'Manager', sales: 'Sales & telecaller', technician: 'Field staff (delivery / service)', office: 'Accountant / office', freelancer: 'Freelancer (paid per job)' }

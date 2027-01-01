@@ -44,6 +44,7 @@ export function SourceIcon({ source, size = 14 }: { source: Source; size?: numbe
   const box = (bg: string, icon: ReactNode, fg = '#fff') => <span className="inline-grid shrink-0 place-items-center rounded-full" style={{ width: size + 8, height: size + 8, background: bg, color: fg }} title={SOURCE_LABEL[source]}>{icon}</span>
   switch (source) {
     case 'whatsapp': case 'whatsapp_ad': return box('rgb(var(--wa))', <MessageCircle size={size - 2} />)
+    case 'messenger': return box('linear-gradient(45deg,#0695ff,#a334fa,#ff6968)', <MessageCircle size={size - 2} />)
     case 'facebook': return box('rgb(var(--fb))', <span style={{ fontSize: size, fontWeight: 800, lineHeight: 1, fontFamily: 'Arial' }}>f</span>)
     case 'instagram': return box('linear-gradient(45deg,#f9a825,#e1306c,#7b2ff7)', <Camera size={size - 2} />)
     case 'excel': return box('#217346', <FileSpreadsheet size={size - 2} />)

@@ -5,7 +5,7 @@ import { Avatar, Empty, SourceIcon, Stat } from '../components/ui'
 import { go } from '../router'
 import { JOB_LABEL, JOB_STATUS, JOB_TONE, SOURCE_LABEL, ago, dayKey, fmtWhen, isBoss, isOverdue, isToday, minsToHrs, qTotals, rupee, waiting, type Source } from '../lib'
 
-const SRC_COLOR: Partial<Record<Source, string>> = { whatsapp_ad: '#16A36A', whatsapp: '#25D366', facebook: '#1877F2', instagram: '#E1306C', walkin: '#142C4F', website: '#6D4CD6', referral: '#F59E0B', excel: '#217346' }
+const SRC_COLOR: Partial<Record<Source, string>> = { whatsapp_ad: '#16A36A', whatsapp: '#25D366', messenger: '#A334FA', facebook: '#1877F2', instagram: '#E1306C', walkin: '#142C4F', website: '#6D4CD6', referral: '#F59E0B', excel: '#217346' }
 const short = (n: number) => (n >= 1e7 ? (n / 1e7).toFixed(1) + 'Cr' : n >= 1e5 ? (n / 1e5).toFixed(1) + 'L' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(Math.round(n)))
 
 /** Donut of lead sources (real leads, last 30 days). */

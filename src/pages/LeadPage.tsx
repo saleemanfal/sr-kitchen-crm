@@ -45,8 +45,8 @@ export default function LeadPage({ id }: { id: string }) {
           </div>
         )}
         <div className="mt-4 flex flex-wrap gap-2">
-          <button className="btn-wa" onClick={() => go('inbox-' + l.id)}><MessageCircle size={16} /> WhatsApp chat ({l.msgs.length})</button>
-          <a className="btn-light" href={telLink(l.phone)}><Phone size={16} /> Call</a>
+          <button className="btn-wa" onClick={() => go('inbox-' + l.id)}><MessageCircle size={16} /> {l.channel === 'ig' ? 'Instagram' : l.channel === 'fb' ? 'Messenger' : 'WhatsApp'} chat ({l.msgs.length})</button>
+          {l.phone && <a className="btn-light" href={telLink(l.phone)}><Phone size={16} /> Call</a>}
           <button className="btn-primary" onClick={() => a.update(l)}><ClipboardCheck size={16} /> Update</button>
           <button className="btn-light" onClick={() => go('quote-new-' + l.id)}><FileText size={16} /> Quotation</button>
           <button className="btn-light" onClick={() => go('job-new-' + l.id)}><Wrench size={16} /> Give job</button>

@@ -89,8 +89,8 @@ export function LeadCard({ lead, a, extra }: { lead: Lead; a: ReturnType<typeof 
         <ChevronRight size={18} className="mt-1 shrink-0 text-muted" />
       </button>
       <div className="mt-3.5 grid grid-cols-3 gap-2 sm:flex">
-        <a href={telLink(lead.phone)} className="btn-call" aria-label={`Call ${lead.name}`}><Phone size={16} /> Call</a>
-        <button onClick={() => go('inbox-' + lead.id)} className="btn-wa"><MessageCircle size={16} /> {w ? 'Reply' : 'WhatsApp'}</button>
+        {lead.phone ? <a href={telLink(lead.phone)} className="btn-call" aria-label={`Call ${lead.name}`}><Phone size={16} /> Call</a> : <span className="btn-light pointer-events-none opacity-40"><Phone size={16} /> No number</span>}
+        <button onClick={() => go('inbox-' + lead.id)} className="btn-wa"><MessageCircle size={16} /> {w ? 'Reply' : lead.channel === 'ig' ? 'Instagram' : lead.channel === 'fb' ? 'Messenger' : 'WhatsApp'}</button>
         <button onClick={() => a.update(lead)} className="btn-light"><ClipboardCheck size={16} /> Update</button>
       </div>
     </div>
@@ -103,7 +103,7 @@ export function LeadForm({ lead, onClose }: { lead?: Lead; onClose: () => void }
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
   const dupe = cleanPhone(f.phone).length === 10 ? findByPhone(f.phone) : undefined
   const isDupe = dupe && dupe.id !== lead?.id
-  const ok = f.name.trim() && cleanPhone(f.phone).length === 10 && !isDupe
+  const ok = f.name.trim() && (cleanPhone(f.phone).length === 10 || (!!lead?.channel && !f.phone.trim())) && !isDupe
   const save = () => {
     if (!ok) return
     if (lead) { editLead(lead.id, { name: f.name, phone: cleanPhone(f.phone), place: f.place, business: f.business, interest: f.interest, source: f.source }, meId!); toast('Saved') }

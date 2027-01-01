@@ -7,7 +7,7 @@ import { VoiceButton } from '../components/Voice'
 import { AttachButton, ContactSheet, EmojiButton, FileSheet, LocationSheet, MsgActions, MsgBody, Quote, TemplateSheet, preview, type Picked } from '../components/Chat'
 import QuoteView from '../components/QuoteView'
 import { go } from '../router'
-import { ago, fmtPhone, fmtTime, fmtWhen, isOverdue, isOpen, telLink, waiting, type Quote as QuoteT, type Msg, isBoss, ROLE_LABEL, replyWindowOpen } from '../lib'
+import { ago, fmtPhone, fmtTime, fmtWhen, isOverdue, isOpen, telLink, waiting, type Quote as QuoteT, type Msg, isBoss, ROLE_LABEL, replyWindowOpen, CHAT_LABEL } from '../lib'
 
 const QUICK = ['Hi! Thank you for contacting us 🙏 Which machine are you looking for?', 'Can you share your shop location and size?', 'Our showroom: Kuttooli Road, Kizhuparamba, Malappuram. You are welcome to visit.', 'Sending the quotation now.']
 
@@ -64,7 +64,7 @@ export default function Inbox({ id }: { id?: string }) {
       {/* list */}
       <div className={`w-full shrink-0 flex-col border-r border-line bg-card md:flex md:w-[340px] ${cur ? 'hidden' : 'flex'}`}>
         <div className="border-b border-line p-3">
-          <h1 className="mb-2 font-num text-xl font-bold">WhatsApp inbox</h1>
+          <h1 className="mb-2 font-num text-xl font-bold">Inbox</h1>
           <label className="relative block"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" /><input className="input pl-9" placeholder="Search chats" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search chats" /></label>
           <div className="mt-2 flex gap-1.5">
             <button className={`chip ${tab === 'all' ? 'chip-on' : ''}`} onClick={() => setTab('all')}>All</button>
@@ -94,14 +94,14 @@ export default function Inbox({ id }: { id?: string }) {
       {/* conversation */}
       {cur ? (
         <div className="flex min-w-0 flex-1 flex-col bg-[#efeae2]">
-          {sel ? <MsgActions m={sel} mine={sel.wamid ? reacts[sel.wamid]?.us : undefined} onReact={(e) => react(sel, e)} onReply={() => { setReply(sel); setSel(null) }} onClose={() => setSel(null)} /> :
+          {sel ? <MsgActions m={sel} noReact={!!cur.channel} mine={sel.wamid ? reacts[sel.wamid]?.us : undefined} onReact={(e) => react(sel, e)} onReply={() => { setReply(sel); setSel(null) }} onClose={() => setSel(null)} /> :
           <div className="flex items-center gap-2 border-b border-line bg-card px-3 py-2">
             <button className="grid h-10 w-10 place-items-center md:hidden" onClick={() => go('inbox')} aria-label="Back to chats"><ArrowLeft size={18} /></button>
             <button className="flex min-w-0 flex-1 items-center gap-2.5 text-left" onClick={() => go('lead-' + cur.id)}>
               <Avatar name={cur.name} size={36} />
-              <div className="min-w-0"><div className="truncate font-bold">{cur.name}{cur.business ? ' · ' + cur.business : ''}</div><div className="flex items-center gap-2 whitespace-nowrap text-xs text-muted">{fmtPhone(cur.phone)} <StatusPill status={cur.status} /></div></div>
+              <div className="min-w-0"><div className="truncate font-bold">{cur.name}{cur.business ? ' · ' + cur.business : ''}</div><div className="flex items-center gap-2 whitespace-nowrap text-xs text-muted">{cur.channel ? <span className="inline-flex items-center gap-1"><SourceIcon source={cur.source} size={9} />{CHAT_LABEL[cur.channel]}{cur.phone ? ' · ' + fmtPhone(cur.phone) : ''}</span> : fmtPhone(cur.phone)} <StatusPill status={cur.status} /></div></div>
             </button>
-            <a href={telLink(cur.phone)} className="btn-light px-3" aria-label="Call"><Phone size={16} /></a>
+            {cur.phone && <a href={telLink(cur.phone)} className="btn-light px-3" aria-label="Call"><Phone size={16} /></a>}
             <button className="btn-light px-3 sm:px-4" onClick={() => go('quote-new-' + cur.id)} aria-label="Make quotation"><FileText size={16} /> <span className="hidden sm:inline">Quotation</span></button>
             <button className="btn-primary" onClick={() => a.update(cur)} aria-label="Update"><ClipboardCheck size={16} /> <span className="hidden sm:inline">Update</span></button>
           </div>}
@@ -126,7 +126,12 @@ export default function Inbox({ id }: { id?: string }) {
             })}
             <div ref={end} />
           </div>
-          {!open24 ? (
+          {!open24 && cur.channel ? (
+          <div className="border-t border-line bg-card p-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+            <p className="text-center text-xs text-muted">⏱ This customer last messaged more than 7 days ago. {CHAT_LABEL[cur.channel]} only allows replies within 7 days, so wait for them to message again{cur.phone ? ' or call them' : ''}.</p>
+            {cur.phone && <a href={telLink(cur.phone)} className="btn-light mt-2 w-full justify-center" aria-label="Call"><Phone size={16} /> Call</a>}
+          </div>
+          ) : !open24 ? (
           <div className="border-t border-line bg-card p-3 pb-[max(12px,env(safe-area-inset-bottom))]">
             <p className="mb-2 text-center text-xs text-muted">⏱ The customer hasn't messaged in 24 hours. WhatsApp won't deliver normal replies until they message again.</p>
             <div className="flex gap-2">
@@ -147,7 +152,7 @@ export default function Inbox({ id }: { id?: string }) {
                 ? <button className="btn-wa px-4" onClick={() => send()} disabled={sending} aria-label="Send"><Send size={16} /></button>
                 : <VoiceButton key={cur.id} disabled={sending} onBusy={() => {}} onSend={(b, secs) => sendVoice(cur.id, b, secs)} />}
             </div>
-            <p className="mt-1 hidden text-[11px] text-muted sm:block">Replies go from the business number {fmtPhone(settings.waNumber)}. WhatsApp allows free replies within 24 hours of the customer's last message.</p>
+            <p className="mt-1 hidden text-[11px] text-muted sm:block">{cur.channel ? `Replies go from the shop's ${CHAT_LABEL[cur.channel]} account. Replies are allowed within 7 days of the customer's last message.` : `Replies go from the business number ${fmtPhone(settings.waNumber)}. WhatsApp allows free replies within 24 hours of the customer's last message.`}</p>
           </div>
           )}
         </div>

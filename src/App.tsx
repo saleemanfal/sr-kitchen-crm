@@ -28,7 +28,7 @@ const EVERY: Role[] = [...ALL, 'freelancer']
 const NAV: { r: string; text: string; icon: typeof Bell; roles: Role[] }[] = [
   { r: 'home', text: 'Dashboard', icon: LayoutDashboard, roles: ['owner', 'manager'] },
   { r: 'today', text: 'Today', icon: CalendarCheck, roles: ['owner', 'manager', 'sales'] },
-  { r: 'inbox', text: 'WhatsApp inbox', icon: MessageCircle, roles: ['owner', 'manager', 'sales'] },
+  { r: 'inbox', text: 'Inbox', icon: MessageCircle, roles: ['owner', 'manager', 'sales'] },
   { r: 'leads', text: 'Leads', icon: Users, roles: ['owner', 'manager', 'sales', 'office'] },
   { r: 'quotes', text: 'Quotations & orders', icon: FileText, roles: ['owner', 'manager', 'sales', 'office'] },
   { r: 'jobs', text: 'Delivery & service jobs', icon: Wrench, roles: EVERY },

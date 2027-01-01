@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Camera, Copy, Download, FileText, Image as ImageIcon, MapPin, Paperclip, Reply, Smile, User, X, ExternalLink, Phone, Navigation } from 'lucide-react'
 import { WaMedia, waBlobUrl } from './media'
+import { useStore } from '../store'
 import { Modal, toast } from './ui'
 import { fmtPhone, mapUrl, telLink, type Msg } from '../lib'
 
@@ -28,21 +29,23 @@ export function MsgBody({ m, onQuote }: { m: Msg; onQuote?: ReactNode }) {
         <div className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-full bg-brand/10 text-brand"><User size={16} /></span><b className="truncate">{c.name}</b></div>
         {c.phones.map((p) => <a key={p} href={telLink(p)} className="mt-1.5 flex items-center gap-1.5 text-sm font-semibold text-[#027eb5]"><Phone size={13} /> {fmtPhone(p)}</a>)}
       </div>))}</div>
-  } else if (m.kind === 'document' && m.media) {
-    body = <><DocCard id={m.media} name={m.filename || m.text.replace(/^📄 /, '')} mime={m.mime} />{!m.text.startsWith('📄') && <div className="mt-1 whitespace-pre-wrap">{linkify(m.text)}</div>}</>
-  } else if (m.media) {
-    body = <><WaMedia id={m.media} mime={m.mime} label={m.text} sticker={m.kind === 'sticker'} />{!KIND_LABEL.test(m.text) && !m.text.startsWith('📄') ? <div className="mt-1 whitespace-pre-wrap">{linkify(m.text)}</div> : null}</>
+  } else if (m.kind === 'document' && (m.media || m.path || m.url)) {
+    body = <><DocCard id={m.media} path={m.path} src={m.url} name={m.filename || m.text.replace(/^📄 /, '')} mime={m.mime} />{!m.text.startsWith('📄') && <div className="mt-1 whitespace-pre-wrap">{linkify(m.text)}</div>}</>
+  } else if (m.media || m.path || m.url) {
+    body = <><WaMedia id={m.media} path={m.path} src={m.url} mime={m.mime} label={m.text} sticker={m.kind === 'sticker'} />{!KIND_LABEL.test(m.text) && !m.text.startsWith('📄') ? <div className="mt-1 whitespace-pre-wrap">{linkify(m.text)}</div> : null}</>
   } else body = <span className="whitespace-pre-wrap break-words">{linkify(m.text)}</span>
   return <>{onQuote}{body}</>
 }
 
-function DocCard({ id, name, mime }: { id: string; name: string; mime?: string }) {
+function DocCard({ id, path, src, name, mime }: { id?: string; path?: string; src?: string; name: string; mime?: string }) {
+  const { fileUrl } = useStore()
   const [busy, setBusy] = useState(false)
   const ext = (name.split('.').pop() || '').slice(0, 4).toUpperCase()
   const open = async (download: boolean) => {
     setBusy(true)
     try {
-      const u = await waBlobUrl(id)
+      const u = src || (path ? await fileUrl(path) : await waBlobUrl(id || ''))
+      if (!u) throw new Error('File not found')
       const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noreferrer'
       if (download) a.download = name
       a.click()
@@ -73,13 +76,13 @@ export function Quote({ m, who, onClose }: { m: Msg; who: string; onClose?: () =
 }
 
 /** Top bar shown while a message is selected: react, reply, copy. Works like WhatsApp's long-press. */
-export function MsgActions({ m, mine, onReact, onReply, onClose }: { m: Msg; mine?: string; onReact: (e: string) => void; onReply: () => void; onClose: () => void }) {
+export function MsgActions({ m, mine, noReact, onReact, onReply, onClose }: { m: Msg; mine?: string; noReact?: boolean; onReact: (e: string) => void; onReply: () => void; onClose: () => void }) {
   const copy = async () => { try { await navigator.clipboard.writeText(m.kind === 'location' && m.loc ? mapUrl(m.loc.lat, m.loc.lng) : m.text); toast('Copied') } catch { toast('Could not copy') } onClose() }
   return (
     <div className="flex items-center gap-1 border-b border-line bg-card px-2 py-1.5 shadow-soft">
       <button className="grid h-10 w-10 place-items-center rounded-full hover:bg-sunk" onClick={onClose} aria-label="Close"><X size={18} /></button>
       <div className="flex flex-1 items-center gap-0.5 overflow-x-auto">
-        {REACTIONS.map((e) => <button key={e} onClick={() => onReact(mine === e ? '' : e)} className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-xl hover:bg-sunk ${mine === e ? 'bg-brand/10' : ''}`} aria-label={`React ${e}`}>{e}</button>)}
+        {!noReact && REACTIONS.map((e) => <button key={e} onClick={() => onReact(mine === e ? '' : e)} className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-xl hover:bg-sunk ${mine === e ? 'bg-brand/10' : ''}`} aria-label={`React ${e}`}>{e}</button>)}
       </div>
       {m.wamid && <button className="grid h-10 w-10 place-items-center rounded-full hover:bg-sunk" onClick={onReply} aria-label="Reply"><Reply size={18} /></button>}
       <button className="grid h-10 w-10 place-items-center rounded-full hover:bg-sunk" onClick={copy} aria-label="Copy"><Copy size={17} /></button>

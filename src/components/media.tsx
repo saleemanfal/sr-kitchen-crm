@@ -114,16 +114,20 @@ export async function waBlobUrl(id: string) {
   const u = await waFile(id); mediaCache.set(id, u); return u
 }
 /** A photo, voice note, video, sticker or file sent on WhatsApp. */
-export function WaMedia({ id, mime, label, sticker }: { id: string; mime?: string; label: string; sticker?: boolean }) {
-  const [url, setUrl] = useState(mediaCache.get(id) || '')
+/** `id` = WhatsApp media id; `path` = a file kept in storage (Facebook / Instagram); `src` = a direct link. */
+export function WaMedia({ id, path, src, mime, label, sticker }: { id?: string; path?: string; src?: string; mime?: string; label: string; sticker?: boolean }) {
+  const { fileUrl } = useStore()
+  const key = path || id || src || ''
+  const [url, setUrl] = useState(src || mediaCache.get(key) || '')
   const [err, setErr] = useState('')
   const [big, setBig] = useState(false)
   useEffect(() => {
     if (url) return
     let on = true
-    waBlobUrl(id).then((u) => { if (on) setUrl(u) }).catch((e) => on && setErr((e as Error).message))
+    const get = path ? fileUrl(path).then((u) => { if (!u) throw new Error('File not found'); mediaCache.set(path, u); return u }) : waBlobUrl(id || '')
+    get.then((u) => { if (on) setUrl(u) }).catch((e) => on && setErr((e as Error).message))
     return () => { on = false }
-  }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
   const kind = (mime || '').split('/')[0]
   if (err) return <div className="text-xs text-[#667781]">{label} · {err}</div>
   if (!url) return <div className="h-32 w-48 animate-pulse rounded-md bg-black/5" aria-label="Loading file" />

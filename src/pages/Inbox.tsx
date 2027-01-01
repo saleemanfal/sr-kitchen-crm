@@ -128,7 +128,7 @@ export default function Inbox({ id }: { id?: string }) {
           </div>
           {!open24 && cur.channel ? (
           <div className="border-t border-line bg-card p-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-            <p className="text-center text-xs text-muted">⏱ This customer last messaged more than 7 days ago. {CHAT_LABEL[cur.channel]} only allows replies within 7 days, so wait for them to message again{cur.phone ? ' or call them' : ''}.</p>
+            <p className="text-center text-xs text-muted">⏱ The customer hasn't messaged in 24 hours. {CHAT_LABEL[cur.channel]} only allows replies within 24 hours, so wait for them to message again{cur.phone ? ' or call them' : ''}.</p>
             {cur.phone && <a href={telLink(cur.phone)} className="btn-light mt-2 w-full justify-center" aria-label="Call"><Phone size={16} /> Call</a>}
           </div>
           ) : !open24 ? (
@@ -152,7 +152,7 @@ export default function Inbox({ id }: { id?: string }) {
                 ? <button className="btn-wa px-4" onClick={() => send()} disabled={sending} aria-label="Send"><Send size={16} /></button>
                 : <VoiceButton key={cur.id} disabled={sending} onBusy={() => {}} onSend={(b, secs) => sendVoice(cur.id, b, secs)} />}
             </div>
-            <p className="mt-1 hidden text-[11px] text-muted sm:block">{cur.channel ? `Replies go from the shop's ${CHAT_LABEL[cur.channel]} account. Replies are allowed within 7 days of the customer's last message.` : `Replies go from the business number ${fmtPhone(settings.waNumber)}. WhatsApp allows free replies within 24 hours of the customer's last message.`}</p>
+            <p className="mt-1 hidden text-[11px] text-muted sm:block">{cur.channel ? `Replies go from the shop's ${CHAT_LABEL[cur.channel]} account. Replies are allowed within 24 hours of the customer's last message.` : `Replies go from the business number ${fmtPhone(settings.waNumber)}. WhatsApp allows free replies within 24 hours of the customer's last message.`}</p>
           </div>
           )}
         </div>

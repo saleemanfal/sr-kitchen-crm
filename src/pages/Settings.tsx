@@ -37,6 +37,12 @@ export default function SettingsPage() {
       </section>
 
       <section className="card p-4">
+        <div className="flex flex-wrap items-center gap-3"><SourceIcon source="messenger" size={18} /><div className="flex-1"><h2 className="font-bold">Facebook Page</h2><div className="text-xs text-muted">SR Commercial Kichen &amp; Hotel Equipments · Messenger chats come into the inbox automatically</div></div><span className="inline-flex items-center gap-1 rounded-full bg-ok/15 px-2 py-0.5 text-xs font-bold text-ok"><span className="h-1.5 w-1.5 rounded-full bg-ok" />Connected</span></div>
+        <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3"><SourceIcon source="instagram" size={18} /><div className="flex-1"><h2 className="font-bold">Instagram</h2><div className="text-xs text-muted">@sr_commercial_equipments · Instagram messages come into the inbox automatically</div></div><span className="inline-flex items-center gap-1 rounded-full bg-ok/15 px-2 py-0.5 text-xs font-bold text-ok"><span className="h-1.5 w-1.5 rounded-full bg-ok" />Connected</span></div>
+        <p className="mt-3 text-xs text-muted">Replies to Facebook and Instagram chats go from the shop's own Page and Instagram account, within 24 hours of the customer's last message.</p>
+      </section>
+
+      <section className="card p-4">
         <h2 className="font-num text-lg font-bold">Attendance</h2>
         <div className="mt-3 flex flex-col gap-3 rounded-2xl bg-sunk/60 p-4 sm:flex-row sm:items-center">
           <MapPin className="hidden shrink-0 text-brand sm:block" />

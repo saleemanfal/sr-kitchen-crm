@@ -30,8 +30,8 @@ export interface Rules { startDate?: string; latesPerHalfDay: number; latePenalt
 export interface Product { id: string; name: string; category: string; price: number; gst: number; hsn: string; spec: string; warrantyMonths?: number }
 export interface WaTemplate { name: string; language: string; status: string; category: string; body: string }
 /** WhatsApp lets a business reply freely only within 24 hours of the customer's last message. */
-/** WhatsApp: 24 hours after the customer's last message. Facebook / Instagram: 7 days (human agent replies). */
-export const replyWindowOpen = (l: Lead) => { const m = [...l.msgs].reverse().find((x) => x.from === 'them' && x.kind !== 'reaction'); return !!m && Date.now() - new Date(m.at).getTime() < (l.channel ? 7 * 24 : 24) * 3600e3 }
+/** Replies are allowed for 24 hours after the customer's last message (WhatsApp, Facebook and Instagram). */
+export const replyWindowOpen = (l: Lead) => { const m = [...l.msgs].reverse().find((x) => x.from === 'them' && x.kind !== 'reaction'); return !!m && Date.now() - new Date(m.at).getTime() < 24 * 3600e3 }
 export const CHAT_LABEL = { fb: 'Facebook Messenger', ig: 'Instagram' } as const
 export type MsgKind = 'image' | 'video' | 'audio' | 'document' | 'sticker' | 'location' | 'contacts' | 'reaction'
 export interface Msg {

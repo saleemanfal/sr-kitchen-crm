@@ -21,7 +21,7 @@ export default function Today() {
   const hour = new Date().getHours()
   return (
     <div className="mx-auto max-w-4xl">
-      <Header title={view === 'all' ? "Today – whole team" : `${hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'}, ${name(view)}`} sub={notReplied.length ? `${notReplied.length} customers are waiting for your reply on WhatsApp.` : 'No customer is waiting for a reply.'} actions={<button className="btn-primary" onClick={() => setAdding(true)}><Plus size={16} /> Add lead</button>} />
+      <Header title={view === 'all' ? "Today – whole team" : `${hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'}, ${name(view)}`} sub={notReplied.length ? `${notReplied.length} customers are waiting for your reply.` : 'No customer is waiting for a reply.'} actions={<button className="btn-primary" onClick={() => setAdding(true)}><Plus size={16} /> Add lead</button>} />
       {!isBoss(me.role) && <div className="mb-5"><CheckIn compact /></div>}
       {isBoss(me.role) && (
         <div className="-mt-2 mb-4 flex flex-wrap gap-1.5">
